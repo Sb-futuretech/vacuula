@@ -144,8 +144,19 @@ def on_state(serial: str, state: dict) -> None:
         # (which this server misses if it starts reading late): either will do
         map_id = (state.get("cleaning") or {}).get("mapId") or None
         if reader:
+            session = _sessions.get(serial)
+            if reader.idle_since is not None and session and session.run_folder and not session.saved:
+                # Busy again after it stood and its run's maps arrived: the next run (a zone queue starts
+                # the next zone 15 s after the last, within IDLE_STOP_S). Until 2026-11-18 both went into
+                # one track, saved for the second run only.
+                session.ended_at = time.time()
+                logger.info("Live position of %s: a new run right after the last; %d positions kept for that one",
+                            serial, len(session.positions))
+                threading.Thread(target=_save_run, args=(serial, session), name=f"live-position-save-{serial}",
+                                 daemon=True).start()
+                session = _sessions[serial] = Session(docked_at_start=False, map_id=map_id)
             reader.idle_since = None
-            if (session := _sessions.get(serial)) and map_id and not session.map_id:
+            if session and map_id and not session.map_id:
                 session.map_id = map_id
             return
         conn = robot_connections.get(serial)
