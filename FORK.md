@@ -56,6 +56,9 @@ be offered back as pull requests.
 - **More zones per map** (Gen3): the robot keeps only a short form of each zone and line (a short
   id, no name or colour, 3 decimals), the server the real ones; a map's zones take about a quarter
   less room, e.g. 1928 → 1400 bytes. The server refuses a save the robot could not take.
+- **Move a zone point by hand** while drawing: tap it, then drag it (finger or mouse; the map stays
+  still, only the selected point moves). Arrows in the point box move it 1, 5 or 10 cm (held:
+  repeat), also on a turned map; the coordinate fields no longer make iPhone zoom into the page.
 - **The map's sheet** (phone) is as tall as its content, at most 88 % of the map (60 % while
   editing a zone), and slides closed to its handle: a zone's buttons are no longer cut off, also
   in the installed app.
@@ -71,6 +74,10 @@ be offered back as pull requests.
   as zones).
 - The position on the map is learnt per map from the run maps' start and end marks (median of the
   last runs; a moved dock restarts it).
+
+### Whole app
+- **What's new**: after an update the app shows once per device what changed (newest first), and
+  again from *Settings → Vacuula → What's new*. German and English.
 
 ### Lidar (Gen3)
 - **What the robot sees, live:** its lidar scan on the map while it cleans, also on its own for a
@@ -237,6 +244,8 @@ The settings page shows both versions, for example `Vacuula 1.1.0 · sb 1.0.0 (a
 ## Release notes
 What changed since October 25, tested on a D7 (Gen3, firmware 4.5.3-189) unless noted. Releases
 (see *Versions*; the commit table marks where each one starts):
+- *Not released yet* (since sb 1.4.0): zone points dragged with a finger or the mouse, arrows to
+  nudge them, no zoom-in on iPhone when typing coordinates; a *What's new* sheet after updates.
 - **sb 1.4.0** (2026-11-16): on upstream **1.1.1** (the release: the server stops cleanly on
   `docker stop`). Lidar for Gen3 (live, per run, a lidar map per map, new obstacles and closed
   doors), more zones per map (short form on the robot), a watchdog for robots that stop answering,
@@ -396,6 +405,9 @@ Every commit, newest first; *Upstream* rows come from Vacuula itself (release 1.
 
 | Date | Commit | Area | Change |
 |---|---|---|---|
+| 2026-11-18 | [`5c6a158`](https://github.com/Sb-futuretech/vacuula/commit/5c6a158) | App | What's new: the point-drag entry is not a release of its own |
+| 2026-11-18 | [`4ed164d`](https://github.com/Sb-futuretech/vacuula/commit/4ed164d) | App | A *What's new* sheet after an update, and in the settings |
+| 2026-11-18 | [`5fdadd9`](https://github.com/Sb-futuretech/vacuula/commit/5fdadd9) | Map | Drag the selected zone point by finger or mouse, arrows to nudge it, 16 px coordinate fields (no iPhone zoom), point box fits short screens |
 | 2026-11-16 | [`sb-1.4.0`](https://github.com/Sb-futuretech/vacuula/tree/sb-1.4.0) | Release | **sb 1.4.0** |
 | 2026-11-16 | [`59b98db`](https://github.com/Sb-futuretech/vacuula/commit/59b98db) | Map | Start a zone by its short id only once the robot has it (a Pi schedule had started sb1's zones with made-up ids: *zone on wrong floor*) |
 | 2026-11-16 | [`6928255`](https://github.com/Sb-futuretech/vacuula/commit/6928255) | Docs | Release notes: upstream 1.1.1 merged |
