@@ -10,7 +10,7 @@ import styles from './whatsNew.module.scss'
 // whatsNew.<key>.title / .text. A new release goes on top; the sheet shows once per device after it.
 const RELEASES: { id: string, items: { key: string, icon: IconType }[] }[] = [
     {
-        id: 'sb-1.5.0',
+        id: 'sb-1.4.0+points', // after sb 1.4.0, without a version of its own
         items: [
             { key: 'pointDrag', icon: MdOpenWith },
         ],
