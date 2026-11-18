@@ -245,7 +245,8 @@ The settings page shows both versions, for example `Vacuula 1.1.0 · sb 1.0.0 (a
 What changed since October 25, tested on a D7 (Gen3, firmware 4.5.3-189) unless noted. Releases
 (see *Versions*; the commit table marks where each one starts):
 - *Not released yet* (since sb 1.4.0): zone points dragged with a finger or the mouse, arrows to
-  nudge them, no zoom-in on iPhone when typing coordinates; a *What's new* sheet after updates.
+  nudge them, no zoom-in on iPhone when typing coordinates; a *What's new* sheet after updates; each
+  zone of a queue gets its own track.
 - **sb 1.4.0** (2026-11-16): on upstream **1.1.1** (the release: the server stops cleanly on
   `docker stop`). Lidar for Gen3 (live, per run, a lidar map per map, new obstacles and closed
   doors), more zones per map (short form on the robot), a watchdog for robots that stop answering,
@@ -405,6 +406,7 @@ Every commit, newest first; *Upstream* rows come from Vacuula itself (release 1.
 
 | Date | Commit | Area | Change |
 |---|---|---|---|
+| 2026-11-18 | [`e668a87`](https://github.com/Sb-futuretech/vacuula/commit/e668a87) | Runs | Each zone of a zone queue gets its own track (the next zone starts before the live reader stopped: both went into the second run) |
 | 2026-11-18 | [`5c6a158`](https://github.com/Sb-futuretech/vacuula/commit/5c6a158) | App | What's new: the point-drag entry is not a release of its own |
 | 2026-11-18 | [`4ed164d`](https://github.com/Sb-futuretech/vacuula/commit/4ed164d) | App | A *What's new* sheet after an update, and in the settings |
 | 2026-11-18 | [`5fdadd9`](https://github.com/Sb-futuretech/vacuula/commit/5fdadd9) | Map | Drag the selected zone point by finger or mouse, arrows to nudge it, 16 px coordinate fields (no iPhone zoom), point box fits short screens |
