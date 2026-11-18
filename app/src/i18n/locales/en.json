@@ -769,5 +769,48 @@
             "run_done": "Cleaning done",
             "schedule": "Schedule"
         }
+    },
+    "whatsNew": {
+        "title": "New in Vacuula",
+        "done": "Got it",
+        "open": "What's new",
+        "latest": "New",
+        "before": "Since the last update",
+        "pointDrag": {
+            "title": "Move zone points with your finger",
+            "text": "While drawing, tap a point, then drag it. For fine work there are arrows with 1, 5 or 10 cm – hold to repeat."
+        },
+        "moreZones": {
+            "title": "More zones per map",
+            "text": "The robot now stores zones more compactly. A full map takes about 4 more zones."
+        },
+        "lidar": {
+            "title": "What the robot sees",
+            "text": "While it cleans, the home page shows its laser scan. Each run has “Map | Lidar”, with new obstacles and closed doors."
+        },
+        "turnMap": {
+            "title": "Turn the map, problem spots",
+            "text": "Turn it with two fingers or the turn buttons. Bumps and other problems can be shown or hidden with the chips on top."
+        },
+        "colours": {
+            "title": "Clearer colours",
+            "text": "Cleaned is violet, missed is red, bumps are light blue, things that move are yellow."
+        },
+        "faster": {
+            "title": "Faster",
+            "text": "Pages load about twice as fast, and the last runs on the home page swipe without waiting."
+        },
+        "zoneList": {
+            "title": "Tidier zone list",
+            "text": "No-go lines and no-go zones are listed under the zone they lie in."
+        },
+        "problems": {
+            "title": "Clearer messages",
+            "text": "Every problem has its own text, e.g. “Picked up” or “Tilted at the start”, and says what to do."
+        },
+        "german": {
+            "title": "Translated",
+            "text": "Statistics, map, schedule and notifications are now in German too (Settings → Language)."
+        }
     }
 }

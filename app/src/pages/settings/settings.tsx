@@ -1,4 +1,6 @@
 import styles from './settings.module.scss'
+import { MdNewReleases } from 'react-icons/md'
+import { OPEN_WHATS_NEW } from '../../components/whatsNew/whatsNew'
 import { useEffect, useRef, useState } from 'react'
 import Input from '../../components/input/input'
 import { Neato, RobotType } from '../../types'
@@ -167,6 +169,7 @@ export default () => {
                         </>
                     )}>
                     <div className={styles.vacuulaInfo}>
+                        <Button icon={<MdNewReleases size={20} />} text={t('whatsNew.open')} style='secondary' onClick={() => window.dispatchEvent(new Event(OPEN_WHATS_NEW))} />
                         <Button icon={<FaGithub size={20} />} text='Github' style='secondary' onClick={() => window.open('https://github.com/vacuula')} />
                         <Button icon={<FaDiscord size={20} />} text='Discord' style='secondary' onClick={() => window.open('https://discord.gg/PAgwhWvyD8')} />
 
