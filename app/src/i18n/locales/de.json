@@ -423,6 +423,12 @@
         "tapHint": "Tipp: Du kannst Zonen und Linien auch direkt auf der Karte antippen.",
         "pointTitle": "Punkt {{n}}",
         "pointFromPrevious": "{{cm}} cm vom vorigen Punkt",
+        "pointDragHint": "auf der Karte ziehen",
+        "pointUp": "Nach oben",
+        "pointDown": "Nach unten",
+        "pointLeft": "Nach links",
+        "pointRight": "Nach rechts",
+        "pointStep": "Schrittweite",
         "pointDelete": "Löschen",
         "byteBudget": "D7-Speicher für Zonen und Linien: {{used}} von {{max}} Bytes.",
         "byteBudgetLines_one": "Platz für etwa {{count}} weitere kurze Sperrlinie.",
@@ -766,6 +772,49 @@
             "online": "Wieder online",
             "run_done": "Reinigung fertig",
             "schedule": "Zeitplan"
+        }
+    },
+    "whatsNew": {
+        "title": "Neu in Vacuula",
+        "done": "Alles klar",
+        "open": "Neuigkeiten",
+        "latest": "Neu",
+        "before": "Seit dem letzten Update",
+        "pointDrag": {
+            "title": "Zonenpunkte mit dem Finger verschieben",
+            "text": "Beim Zeichnen einen Punkt antippen und dann ziehen. Für Feinarbeit gibt es Pfeile mit 1, 5 oder 10 cm – gedrückt halten wiederholt."
+        },
+        "moreZones": {
+            "title": "Mehr Zonen pro Karte",
+            "text": "Der Roboter speichert die Zonen jetzt platzsparender. Auf einer vollen Karte passen etwa 4 Zonen mehr."
+        },
+        "lidar": {
+            "title": "Was der Roboter sieht",
+            "text": "Während er reinigt, zeigt die Startseite seinen Laser-Scan. In jedem Lauf gibt es „Karte | Lidar“, mit neuen Hindernissen und geschlossenen Türen."
+        },
+        "turnMap": {
+            "title": "Karte drehen und Problemstellen",
+            "text": "Mit zwei Fingern drehen oder mit den Dreh-Knöpfen. Stöße und andere Probleme lassen sich über die Chips oben ein- und ausblenden."
+        },
+        "colours": {
+            "title": "Klarere Farben",
+            "text": "Gereinigt ist violett, nicht erreicht rot, Stöße hellblau, Dinge, die sich bewegen, gelb."
+        },
+        "faster": {
+            "title": "Schneller",
+            "text": "Seiten laden etwa doppelt so schnell, und die letzten Läufe auf der Startseite lassen sich ohne Warten durchwischen."
+        },
+        "zoneList": {
+            "title": "Ordentlichere Zonenliste",
+            "text": "Sperrlinien und Sperrzonen stehen unter der Zone, in der sie liegen."
+        },
+        "problems": {
+            "title": "Verständlichere Meldungen",
+            "text": "Jede Störung hat ihren eigenen Text, z. B. „Hochgehoben“ oder „Beim Start schief“, und sagt, was zu tun ist."
+        },
+        "german": {
+            "title": "Alles auf Deutsch",
+            "text": "Auch Statistik, Karte, Zeitplan und Benachrichtigungen sind jetzt übersetzt (Einstellungen → Sprache)."
         }
     }
 }

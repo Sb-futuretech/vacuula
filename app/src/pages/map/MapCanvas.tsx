@@ -192,6 +192,7 @@ export default function MapCanvas({
     const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
         const start = clickStartRef.current
         clickStartRef.current = null
+        if (pointDragRef.current) return // the end of a point drag (or a click on the selected point)
         if (!start || !mapSize || (mode !== 'boundary-edit' && !pickable)) return
         if (Math.hypot(e.clientX - start.x, e.clientY - start.y) >= DRAWING.MIN_MOVEMENT) return // panned
 
@@ -233,20 +234,54 @@ export default function MapCanvas({
         setDrawerOpen(true)
     }
 
+    // Move point `index` by a distance on screen: (dx, dy) in map cells along the screen's axes,
+    // turned back onto the map when the view is turned. The point stays on the map.
+    const movePoint = (index: number, dx: number, dy: number) => {
+        if (!mapSize) return
+        const cos = Math.cos(-angle), sin = Math.sin(-angle)
+        const ax = dx * cos - dy * sin, ay = dx * sin + dy * cos
+        const clamp = (v: number) => Math.min(1, Math.max(0, v))
+        setCurrentLinePoints(prev => prev.map((p, i) => i === index
+            ? [clamp(p[0] + ax / mapSize.width), clamp(p[1] + ay / mapSize.height)]
+            : p))
+    }
+
+    // the arrows (keys and the point box's buttons): one step of `mm` in a direction on screen
+    const nudgePoint = (index: number, arrow: [number, number], mm: number) =>
+        movePoint(index, arrow[0] * mm / mmPerPixel, arrow[1] * mm / mmPerPixel)
+
+    // Dragging the selected point with a finger or the mouse. Only the selected one (tap it first),
+    // so panning the map never moves a corner by accident; the point moves as far as the finger, so
+    // it does not jump under the fingertip. A second finger hands over to pinch zoom.
+    const pointDragRef = useRef<{ index: number, x: number, y: number, moved: boolean } | null>(null)
+    // a touch screen also sends mouse events after a tap: ignore those for a moment
+    const lastTouchRef = useRef(0)
+    const touchActive = () => Date.now() - lastTouchRef.current < 800
+    const startPointDrag = (clientX: number, clientY: number, canvas: HTMLCanvasElement, reach: number) => {
+        if (mode !== 'boundary-edit' || selectedPoint === null || !currentLinePoints[selectedPoint]) return false
+        const rect = canvas.getBoundingClientRect()
+        if (pointAt(clientX - rect.left, clientY - rect.top, reach) !== selectedPoint) return false
+        pointDragRef.current = { index: selectedPoint, x: clientX, y: clientY, moved: false }
+        return true
+    }
+    const dragPointTo = (clientX: number, clientY: number) => {
+        const drag = pointDragRef.current
+        if (!drag) return
+        const dx = clientX - drag.x, dy = clientY - drag.y
+        if (!drag.moved && Math.hypot(dx, dy) < DRAWING.MIN_MOVEMENT) return
+        drag.moved = true
+        movePoint(drag.index, dx / zoom, dy / zoom)
+        drag.x = clientX
+        drag.y = clientY
+    }
+
     // While drawing: arrows nudge the selected point (shift: 5x), Backspace/Delete removes it,
     // Enter closes the zone, Escape drops the selection. Returns false for any other key.
     const handleDrawingKey = (e: KeyboardEvent) => {
         const active = selectedPoint ?? currentLinePoints.length - 1
         const arrow = ARROW_DIRECTIONS[e.key]
         if (arrow) {
-            if (!mapSize) return true
-            const px = DRAWING.NUDGE_MM * (e.shiftKey ? 5 : 1) / mmPerPixel
-            // the arrow means a direction on screen: turned back onto the map
-            const cos = Math.cos(-angle), sin = Math.sin(-angle)
-            const ax = arrow[0] * cos - arrow[1] * sin, ay = arrow[0] * sin + arrow[1] * cos
-            setCurrentLinePoints(prev => prev.map((p, i) => i === active
-                ? [p[0] + ax * px / mapSize.width, p[1] + ay * px / mapSize.height]
-                : p))
+            if (active >= 0) nudgePoint(active, arrow, DRAWING.NUDGE_MM * (e.shiftKey ? 5 : 1))
         } else if (e.key === 'Backspace' || e.key === 'Delete') {
             if (active < 0) return true
             deletePoint(active)
@@ -282,7 +317,18 @@ export default function MapCanvas({
         return () => window.removeEventListener('keydown', onKeyDown)
     })
 
+    const onTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
+        lastTouchRef.current = Date.now()
+        if (e.touches.length === 1 && startPointDrag(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget, 4)) return
+        pointDragRef.current = null // a second finger: zoom instead
+        canvasHandlers.onTouchStart(e)
+    }
+
     const onTouchMove = (e: React.TouchEvent) => {
+        if (pointDragRef.current) {
+            if (e.touches.length === 1) dragPointTo(e.touches[0].clientX, e.touches[0].clientY)
+            return
+        }
         canvasHandlers.onTouchMove(e)
         if (currentLinePoints.length > 1 && mapSize) {
             const coords = getCrosshairWorldCoords(canvasRef, offset, zoom, mapSize)
@@ -295,6 +341,11 @@ export default function MapCanvas({
     // a tap (no pan) on a drawn point selects it for the position editor; anywhere else adds a
     // point at the crosshair as before. While viewing the features a tap picks a zone or line.
     const onTouchEnd = (e: React.TouchEvent<HTMLCanvasElement>) => {
+        lastTouchRef.current = Date.now()
+        if (pointDragRef.current) { // the end of a point drag, or a tap on the selected point: keep it selected
+            if (e.touches.length === 0) pointDragRef.current = null
+            return
+        }
         canvasHandlers.onTouchEnd(e)
         if (hasMoved || (mode !== 'boundary-edit' && !pickable)) return
         const touch = e.changedTouches[0]
@@ -322,18 +373,22 @@ export default function MapCanvas({
             <canvas
                 ref={canvasRef}
                 className={styles.canvas}
-                onMouseDown={canvasHandlers.onMouseDown}
-                onMouseMove={canvasHandlers.onMouseMove}
-                onMouseUp={canvasHandlers.onMouseUp}
-                onMouseLeave={canvasHandlers.onMouseLeave}
+                onMouseDown={e => {
+                    // a touch's own (synthetic) mouse events must not start a second drag
+                    if (e.button === 0 && !touchActive() && startPointDrag(e.clientX, e.clientY, e.currentTarget, 2.5)) return
+                    canvasHandlers.onMouseDown(e)
+                }}
+                onMouseMove={e => pointDragRef.current ? dragPointTo(e.clientX, e.clientY) : canvasHandlers.onMouseMove(e)}
+                onMouseUp={() => { pointDragRef.current = null; canvasHandlers.onMouseUp() }}
+                onMouseLeave={() => { pointDragRef.current = null; canvasHandlers.onMouseLeave() }}
                 onDoubleClick={mode === 'boundary-edit' ? undefined : canvasHandlers.onDoubleClick}
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}
-                onTouchStart={canvasHandlers.onTouchStart}
+                onTouchStart={onTouchStart}
                 onTouchMove={onTouchMove}
                 onTouchEnd={onTouchEnd}
                 style={{
-                    cursor: mode === 'boundary-edit' ? 'crosshair' : isDragging ? 'grabbing' : 'grab',
+                    cursor: pointDragRef.current ? 'grabbing' : mode === 'boundary-edit' ? 'crosshair' : isDragging ? 'grabbing' : 'grab',
                     touchAction: 'none'
                 }}
             />
@@ -351,6 +406,7 @@ export default function MapCanvas({
                     mapSize={mapSize}
                     mmPerPixel={mmPerPixel}
                     onChange={p => setCurrentLinePoints(prev => prev.map((q, i) => i === selectedPoint ? p : q))}
+                    onNudge={(arrow, mm) => nudgePoint(selectedPoint, arrow, mm)}
                     onDelete={() => deletePoint(selectedPoint)}
                     onDone={() => setSelectedPoint(null)}
                 />

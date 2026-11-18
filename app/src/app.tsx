@@ -14,6 +14,7 @@ import { RequireRobots } from "./components/require/requireRobots"
 import Toaster from "./components/toast/toaster"
 import ErrorBoundary from "./components/errorBoundary/errorBoundary"
 import { useLocation } from "react-router"
+import WhatsNew from "./components/whatsNew/whatsNew"
 
 // a crashed page shows its error instead of a black app; going to another page tries again
 const PageBoundary = ({ children }: { children: React.ReactNode }) => {
@@ -26,6 +27,7 @@ const App = () => (
         <AppLoadingIndicator />
         <Toaster />
         <RequireRobots>
+            <WhatsNew />
             <div className={styles.topbar}>
                 <Topbar />
             </div>
