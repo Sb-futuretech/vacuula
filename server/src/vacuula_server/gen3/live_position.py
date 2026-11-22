@@ -39,6 +39,7 @@ from vacuula_server.state import push_to_app, robot_connections
 logger = logging.getLogger(__name__)
 
 STATE_BUSY = 2
+STATE_PAUSED, STATE_ERROR = 3, 4  # after these a start goes on with the same run (resume)
 POLL_S = 2.0               # 30 requests a minute: below inetd's default limit (40), even on a robot without nowait.1000
 RETRY_S = 5.0              # after a failed request: don't keep knocking (inetd shuts a port it finds busy)
 FETCH_TIMEOUT_S = 15       # the robot answers in 0.3 s at rest; while cleaning it is busier
@@ -123,6 +124,7 @@ _lock = threading.Lock()
 _readers: dict[str, Reader] = {}
 _sessions: dict[str, Session] = {}
 _last_docked: dict[str, bool] = {}
+_last_rest: dict[str, int | None] = {}  # the robot's last state that was not busy
 _last_action: dict[str, int | None] = {}
 _last_seen: dict[str, dict] = {}
 
@@ -137,6 +139,7 @@ def on_state(serial: str, state: dict) -> None:
         reader = _readers.get(serial)
         if not busy:
             _last_docked[serial] = bool((state.get("details") or {}).get("isDocked"))
+            _last_rest[serial] = state.get("state")
             if reader and reader.idle_since is None:
                 reader.idle_since = time.time()
             return
@@ -164,8 +167,11 @@ def on_state(serial: str, state: dict) -> None:
         if not host:
             return
         prev = _sessions.get(serial)
-        if prev and prev.ended_at and not prev.saved and not prev.run_folder and not _last_docked.get(serial):
-            # it went on after a pause or an error (stuck, brush cleaned) away from the dock: the same run
+        if (prev and prev.ended_at and not prev.saved and not prev.run_folder and not _last_docked.get(serial)
+                and _last_rest.get(serial) in (STATE_PAUSED, STATE_ERROR)):
+            # it went on after a pause or an error (stuck, brush cleaned) away from the dock: the same run.
+            # Not after it stood idle: a run that ended away from its dock (a spot clean) and a new start
+            # there are two runs (until 2026-11-22 the new spot was drawn onto the last one's track)
             prev.ended_at = None
             logger.info("Live position of %s: run goes on after a pause, %d positions so far",
                         serial, len(prev.positions))
