@@ -3,7 +3,8 @@
 Field 17 of the black box's motor packet (type 44) rises with the floor's resistance at the same brush
 speed (field 18). Measured on a D7 (2026-11-08): hard floor about 16,700, a low runner about 42,000,
 a high pile carpet about 74,000. Every run adds its samples to its map, so the picture grows with the
-runs that pass a place; a cell shows what most of its samples say.
+runs that pass a place; a cell shows what most of its last KEEP_VOTES runs said, so a mistake (a
+threshold that was wrong, a carpet taken away) fades once enough runs passed it again.
 
 Connected carpet areas of at least MIN_PATCH_M2 come with a rectangle around them, as a zone to offer.
 """
@@ -38,6 +39,7 @@ SMOOTH = 11               # samples (10 a second): each counts with the median l
                            # dip or spike (a lifted brush, a cable) doesn't decide a cell
 CELL_M2 = 0.04 * 0.04
 MIN_PATCH_M2 = 0.5
+KEEP_VOTES = 7            # per cell the last this many runs count; stored oldest first as digits ("1121")
 FLOOR_FILE = DATA_DIR / "live_floor.json"
 
 _lock = threading.Lock()
@@ -73,9 +75,27 @@ def _load_file() -> dict:
         return {}
 
 
+def _votes(stored: str | list[int]) -> str:
+    """A cell's votes as digits, oldest first. Stored before 2026-11-22 as counts [hard, runner, high]
+    without an order: those become at most KEEP_VOTES digits in their proportions, the most common last."""
+    if isinstance(stored, str):
+        return stored
+    total = sum(stored)
+    if total > KEEP_VOTES:
+        stored = [round(n * KEEP_VOTES / total) for n in stored]
+    order = sorted(range(3), key=lambda i: (stored[i], -i))  # a tie: the lower kind newest, as it counted before
+    return "".join(str(i + 1) * stored[i] for i in order)
+
+
+def _majority(votes: str) -> int:
+    """The kind most of a cell's votes say; a tie goes to the newest of the tied kinds."""
+    best = max(votes.count(k) for k in "123")
+    return int(next(k for k in reversed(votes) if votes.count(k) == best))
+
+
 def add_run(serial: str, map_id: str, samples: list[tuple[float, float, int, float, float]]) -> None:
     """A run's samples in the order they were taken (map cells u, v where the brush was, brush load,
-    and the unit vector across the brush in cells) onto its map's counts: per cell [hard, low, high]."""
+    and the unit vector across the brush in cells) onto its map: per cell its last KEEP_VOTES votes."""
     if not samples:
         return
     loads = [s[2] for s in samples]
@@ -97,8 +117,8 @@ def add_run(serial: str, map_id: str, samples: list[tuple[float, float, int, flo
         cells = data.setdefault(serial, {}).setdefault(map_id, {})
         for (u, v), counts in per_run.items():
             # each run counts once per cell: what most of its samples there said
-            c = cells.setdefault(f"{u},{v}", [0, 0, 0])
-            c[max(range(3), key=lambda i: counts[i])] += 1
+            key = f"{u},{v}"
+            cells[key] = (_votes(cells.get(key, "")) + str(max(range(3), key=lambda i: counts[i]) + 1))[-KEEP_VOTES:]
         FLOOR_FILE.write_text(json.dumps(data))
     logger.info("Floor type of %s: %d samples of this run added to map %s (hard floor load %.0f: runner from %.0f, "
                 "high pile from %.0f)", serial, len(samples), map_id, base, base * LOW_FACTOR, base * HIGH_FACTOR)
@@ -173,9 +193,11 @@ def floor(serial: str, map_id: str) -> dict:
     with _lock:
         stored = _load_file().get(serial, {}).get(map_id, {})
     measured = {}
-    for key, counts in stored.items():
+    for key, votes in stored.items():
         u, v = (int(x) for x in key.split(","))
-        measured[(u, v)] = max(range(3), key=lambda i: counts[i]) + 1
+        votes = _votes(votes)
+        if votes:
+            measured[(u, v)] = _majority(votes)
     cells = _close(measured)
     return {
         "cells": [[u, v, k] for (u, v), k in cells.items()],
