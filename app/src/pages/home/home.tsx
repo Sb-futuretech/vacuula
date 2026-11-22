@@ -656,6 +656,8 @@ export default function Home() {
                                     className={styles.sliderInput}
                                 />
                             </div>
+                            {/* the D7 cleans the area in front of it, not around it (measured 2026-11-22) */}
+                            <p className={styles.spotHint}>{t('home.spotHint')}</p>
                         </div>
                     )}
 

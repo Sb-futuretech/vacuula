@@ -142,6 +142,7 @@
         "modeMapInfo": "Reinigt bestimmte Zonen, die auf der Karte definiert sind.",
         "modeHouseInfo": "Reinigt den gesamten Bereich, soweit möglich. Zonen und Sperrlinien werden ignoriert.",
         "modeSpotInfo": "Reinigt einen Bereich definiert nach Höhe und Breite.",
+        "spotHint": "Der Bereich liegt vor dem Roboter, nicht um ihn herum: stell ihn mit dem Rücken an den Rand der Fläche, Blick in die Fläche. Schaut er zur Wand, stößt er an und hört gleich auf.",
         "mapModeHint": "Kartenreinigungsmodus ist verfügbar, wenn der Roboter mit der Ladestation verbunden ist",
         "height": "Höhe",
         "width": "Breite",
