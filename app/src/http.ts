@@ -225,6 +225,7 @@ export interface ZoneQueueStatus {
   waiting: boolean // between two zones
   skipped: boolean // the zones after the current one were dropped
   done: boolean // last status of a finished queue
+  held: string | null // waiting at the current zone after a robot error (its code), 'stopped' or 'not_started'
 }
 
 export type DriveCombo = 'forward' | 'back' | 'stop' | 'arc-left' | 'arc-right' | 'pivot-left' | 'pivot-right'
@@ -268,6 +269,11 @@ export class Http {
   // the zone being cleaned finishes, the remaining ones are dropped
   static cancelZoneQueue(serial: string) {
     return instance.delete(`/robot/${serial}/zone-queue`)
+  }
+
+  // a queue held after an error: its current zone again from the start
+  static resumeZoneQueue(serial: string) {
+    return instance.post<{ queue: ZoneQueueStatus | null }>(`/robot/${serial}/zone-queue/resume`)
   }
 
   // Gen3 manual drive: the server holds the connection to the robot (gen3/manual_drive.py)

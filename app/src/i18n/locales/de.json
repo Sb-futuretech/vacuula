@@ -152,7 +152,14 @@
             "notCleaned": "Nicht gereinigt: {{names}}",
             "skip": "Rest überspringen",
             "runningSkipped": "{{name}} läuft noch, Rest übersprungen",
-            "doneSkipped": "{{count}} von {{total}} Zonen gereinigt, Rest übersprungen"
+            "doneSkipped": "{{count}} von {{total}} Zonen gereinigt, Rest übersprungen",
+            "held": "Wartet bei Zone {{index}}/{{total}}: {{name}}",
+            "heldHint": "Am Roboter fortsetzen – oder Weiter: die Zone von vorn",
+            "heldStopped": "Angehalten – Weiter startet die Zone neu",
+            "heldNotStarted": "Die Zone ist nicht gestartet – Weiter versucht es nochmal",
+            "continue": "Weiter",
+            "discard": "Verwerfen",
+            "notContinued": "Zone nicht gestartet"
         },
         "btnExplain": {
             "locate": "Roboter verloren?",
@@ -780,6 +787,10 @@
         "open": "Neuigkeiten",
         "latest": "Neu",
         "before": "Seit dem letzten Update",
+        "queueHold": {
+            "title": "Zonen-Liste bleibt bei Fehlern",
+            "text": "Bleibt der Roboter bei mehreren Zonen hängen oder wird hochgehoben, wartet die Liste jetzt. Hilf ihm und drück am Roboter Weiter – oder auf der Startseite: Weiter startet die Zone neu, Verwerfen beendet die Liste."
+        },
         "pointDrag": {
             "title": "Zonenpunkte mit dem Finger verschieben",
             "text": "Beim Zeichnen einen Punkt antippen und dann ziehen. Für Feinarbeit gibt es Pfeile mit 1, 5 oder 10 cm – gedrückt halten wiederholt."

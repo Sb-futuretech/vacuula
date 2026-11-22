@@ -440,8 +440,7 @@ def post_robot_command(req: RouterHandler, serial: str) -> None:
     elif (conn.gen == Generation.GEN3) and isinstance(conn.conn, Gen2Gen3Conn):
         # gen3
         # any manual start/stop/dock takes over from a running zone queue
-        if data.get("cmd") in zone_queue.CANCELLING_COMMANDS:
-            zone_queue.cancel(serial, f"app sent {data.get('cmd')}")
+        zone_queue.on_command(serial, data.get("cmd"))
         logger.debug("Sending command to robot %s: %s", serial, data)
         try:
             req_id = send_command(conn.conn.wfile, serial, data, slot)
@@ -494,6 +493,13 @@ def post_zone_queue(req: RouterHandler, serial: str) -> None:
         return req.send_bad_request("zones must not be empty")
 
     ok, msg = zone_queue.start(serial, zones, mode, navigation_mode)
+    if not ok:
+        return _send_quietly(lambda: req.send_error_response(502, msg))
+    _send_quietly(lambda: req.send_ok({"queue": zone_queue.get_status(serial)}))
+
+def post_zone_queue_resume(req: RouterHandler, serial: str) -> None:
+    """POST /robot/<serial>/zone-queue/resume - a queue held after an error: its zone again from the start"""
+    ok, msg = zone_queue.resume(serial)
     if not ok:
         return _send_quietly(lambda: req.send_error_response(502, msg))
     _send_quietly(lambda: req.send_ok({"queue": zone_queue.get_status(serial)}))

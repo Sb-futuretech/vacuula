@@ -28,6 +28,7 @@ import { useTimeAgoFormatter } from '../../i18n/timeago'
 import { useUnits } from '../../units'
 import { useGetPromotedFloorplan } from '../../utils/floormaps'
 import { Http } from '../../http'
+import { withFeedback } from '../../components/toast/toast'
 import type { NoGoLine, Zone } from '../../components/map/types'
 import { prefetchRun, usePersistentMaps } from '../../loaders/resources'
 import { fetchAllGen3Boundaries, gen3ZoneOptions, getCachedZones, splitZoneValue } from '../../loaders/gen3Boundaries'
@@ -42,14 +43,17 @@ interface AlertCardProps {
     sub?: string
     action?: string
     onClick?: () => void
+    secondAction?: string // a quieter second button below the first
+    onSecondClick?: () => void
+    note?: string // a second line as it is (sub is a robot error code)
     visible?: boolean
     collapse?: boolean // when not visible, take no room instead of keeping it
     robotType: RobotType
 }
-function AlertCard({ type = 'error', icon, title, sub, action, onClick, visible = true, collapse, robotType }: AlertCardProps) {
+function AlertCard({ type = 'error', icon, title, sub, action, onClick, secondAction, onSecondClick, note, visible = true, collapse, robotType }: AlertCardProps) {
     const { t } = useTranslation()
     return (
-        <div className={`${styles.alertCard} ${styles[type]}`} style={{ visibility: visible ? 'visible' : 'hidden', display: !visible && collapse ? 'none' : undefined }}>
+        <div className={`${styles.alertCard} ${styles[type]} ${secondAction ? styles.twoActions : ''}`} style={{ visibility: visible ? 'visible' : 'hidden', display: !visible && collapse ? 'none' : undefined }}>
             <div className={styles.alertIconWrap}>
                 {icon}
             </div>
@@ -57,8 +61,14 @@ function AlertCard({ type = 'error', icon, title, sub, action, onClick, visible 
                 <div className={styles.alertTitle}>{title}</div>
                 {/* Unclear of what the type should be, so as any ok */}
                 {sub && <div className={styles.alertSub}>{t(`robotErrorCode.${robotType}.${sub}` as any)}</div>}
+                {note && <div className={styles.alertSub}>{note}</div>}
             </div>
-            {action && <button className={styles.alertAction} onClick={onClick}>{action}</button>}
+            {secondAction
+                ? <div className={styles.alertActions}>
+                    {action && <button className={styles.alertAction} onClick={onClick}>{action}</button>}
+                    <button className={`${styles.alertAction} ${styles.alertActionQuiet}`} onClick={onSecondClick}>{secondAction}</button>
+                </div>
+                : action && <button className={styles.alertAction} onClick={onClick}>{action}</button>}
         </div>
     )
 }
@@ -70,6 +80,26 @@ function ZoneQueueCard() {
     const { robot } = useRobot()
     const { zoneQueue: q, setZoneQueue } = useApp()
     if (!q) return null
+
+    // held after an error or a stop: the robot goes on by itself once helped, or Continue starts the zone again
+    if (q.held && !q.done) {
+        const progress = q.zones.map((_, i) => q.results[i] ? (q.results[i].alert ? '✕' : '✓') : i === q.index ? '‖' : '○').join(' ')
+        const isError = q.held !== 'stopped' && q.held !== 'not_started'
+        return (
+            <AlertCard
+                type='warning'
+                icon={<IoMdPause size={17} />}
+                title={`${progress}   ${t('home.zoneQueue.held', { index: q.index + 1, total: q.total, name: q.zones[q.index]?.name })}`}
+                sub={isError ? q.held : undefined}
+                note={isError ? t('home.zoneQueue.heldHint') : t(q.held === 'stopped' ? 'home.zoneQueue.heldStopped' : 'home.zoneQueue.heldNotStarted')}
+                robotType={RobotType.NeatoGen3}
+                action={t('home.zoneQueue.continue')}
+                onClick={() => withFeedback(Http.resumeZoneQueue(robot.serial), null, 'home.zoneQueue.notContinued')}
+                secondAction={t('home.zoneQueue.discard')}
+                onSecondClick={() => Http.cancelZoneQueue(robot.serial)}
+            />
+        )
+    }
 
     const failed = q.results.filter(r => r.alert)
     // ✓ done, ✕ done with an alert, ● running, ○ to come, – skipped

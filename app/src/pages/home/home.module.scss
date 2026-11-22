@@ -113,6 +113,30 @@
     @include pressable;
 }
 
+// two buttons: a row of their own under the text, so the text keeps the card's width on a small phone
+.alertCard.twoActions {
+    flex-wrap: wrap;
+}
+
+.alertActions {
+    display: flex;
+    flex-basis: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+
+    .alertAction {
+        min-height: 34px; // a finger's tap
+    }
+}
+
+// the second button of a card: text only, in the card's colour
+.alertCard .alertAction.alertActionQuiet {
+    background: transparent;
+    color: inherit;
+    border: none;
+    padding: 0.3rem 1.2rem;
+}
+
 // ── Mascot + ring ─────────────────────────────────────────────────────────────
 .mascotZone {
     display: flex;

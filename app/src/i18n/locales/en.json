@@ -152,7 +152,14 @@
             "notCleaned": "Not cleaned: {{names}}",
             "skip": "Skip rest",
             "runningSkipped": "{{name}} is still running, rest skipped",
-            "doneSkipped": "{{count}} of {{total}} zones cleaned, rest skipped"
+            "doneSkipped": "{{count}} of {{total}} zones cleaned, rest skipped",
+            "held": "Waiting at zone {{index}}/{{total}}: {{name}}",
+            "heldHint": "Resume on the robot – or Continue: the zone from the start",
+            "heldStopped": "Stopped – Continue starts the zone again",
+            "heldNotStarted": "The zone did not start – Continue tries again",
+            "continue": "Continue",
+            "discard": "Discard",
+            "notContinued": "Zone not started"
         },
         "btnExplain": {
             "locate": "Lost robot?",
@@ -776,6 +783,10 @@
         "open": "What's new",
         "latest": "New",
         "before": "Since the last update",
+        "queueHold": {
+            "title": "Zone list survives errors",
+            "text": "If the robot gets stuck or is picked up while cleaning several zones, the list now waits. Help it and press resume on the robot – or on the home page: Continue starts the zone again, Discard ends the list."
+        },
         "pointDrag": {
             "title": "Move zone points with your finger",
             "text": "While drawing, tap a point, then drag it. For fine work there are arrows with 1, 5 or 10 cm – hold to repeat."
