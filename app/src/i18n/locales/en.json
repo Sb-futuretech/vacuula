@@ -160,7 +160,10 @@
             "heldNotStarted": "The zone did not start – Continue tries again",
             "continue": "Continue",
             "discard": "Discard",
-            "notContinued": "Zone not started"
+            "notContinued": "Zone not started",
+            "heldOffBase": "Not on the base – put it there first, then Continue: the zone from the start",
+            "heldHintOffBase": "Continue on the robot – or put it on the base, then Continue: the zone from the start",
+            "notOnBase": "Put it on the base first – a zone only starts from there"
         },
         "btnExplain": {
             "locate": "Lost robot?",
@@ -170,7 +173,12 @@
             "cleaning": "Cleaning"
         },
         "lidarLive": "Live: what the robot sees with its lidar right now",
-        "livePosition": "Position x {{x}} · y {{y}} · {{heading}}°"
+        "livePosition": "Position x {{x}} · y {{y}} · {{heading}}°",
+        "offBase": {
+            "title": "Not on the base",
+            "text": "It can’t recharge on the way and at the end only returns to this spot, not to the base. If the battery runs out, it stops wherever it is. Better: put it on the base first.",
+            "start": "Start anyway"
+        }
     },
     "notifications": {
         "title": "Notifications",
@@ -784,6 +792,10 @@
         "open": "What's new",
         "latest": "New",
         "before": "Since the last update",
+        "offBase": {
+            "title": "Warning off the base",
+            "text": "Starting a house clean while the robot is not on its base now asks first: it can’t recharge that way and only returns to where it started. And when a zone list stops off the base, the card says to put it on the base first – a zone only starts from there."
+        },
         "queueHold": {
             "title": "Zone list survives errors",
             "text": "If the robot gets stuck or is picked up while cleaning several zones, the list now waits. Help it and press resume on the robot – or on the home page: Continue starts the zone again, Discard ends the list."

@@ -670,3 +670,19 @@
         padding: 0.8rem 0.35rem 0.35rem;
     }
 }
+
+// off-base start confirmation
+.confirmText {
+    margin: 0 0 1rem;
+    line-height: 1.4;
+}
+
+.confirmActions {
+    display: flex;
+    justify-content: space-around;
+    gap: 2rem;
+
+    button {
+        width: 45%;
+    }
+}

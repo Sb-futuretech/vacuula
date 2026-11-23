@@ -160,7 +160,10 @@
             "heldNotStarted": "Die Zone ist nicht gestartet – Weiter versucht es nochmal",
             "continue": "Weiter",
             "discard": "Verwerfen",
-            "notContinued": "Zone nicht gestartet"
+            "notContinued": "Zone nicht gestartet",
+            "heldOffBase": "Steht nicht auf der Basis – erst hinstellen, dann Weiter: die Zone von vorn",
+            "heldHintOffBase": "Am Roboter fortsetzen – oder auf die Basis stellen, dann Weiter: die Zone von vorn",
+            "notOnBase": "Erst auf die Basis stellen – eine Zone startet nur von dort"
         },
         "btnExplain": {
             "locate": "Roboter verloren?",
@@ -170,7 +173,12 @@
             "cleaning": "Reinigung"
         },
         "lidarLive": "Live: was der Roboter gerade mit seinem Lidar sieht",
-        "livePosition": "Position x {{x}} · y {{y}} · {{heading}}°"
+        "livePosition": "Position x {{x}} · y {{y}} · {{heading}}°",
+        "offBase": {
+            "title": "Nicht auf der Basis",
+            "text": "Er kann zwischendurch nicht laden und fährt am Ende nur zu dieser Stelle zurück, nicht zur Basis. Wird der Akku leer, bleibt er irgendwo stehen. Besser: erst auf die Basis stellen.",
+            "start": "Trotzdem starten"
+        }
     },
     "notifications": {
         "title": "Benachrichtigungen",
@@ -788,6 +796,10 @@
         "open": "Neuigkeiten",
         "latest": "Neu",
         "before": "Seit dem letzten Update",
+        "offBase": {
+            "title": "Warnung abseits der Basis",
+            "text": "Startest du die Hausreinigung, während der Roboter nicht auf der Basis steht, fragt die App jetzt nach: So kann er nicht nachladen und findet am Ende nur zum Startpunkt zurück. Und hält eine Zonen-Liste abseits der Basis an, sagt die Karte, dass er erst auf die Basis muss – eine Zone startet nur dort."
+        },
         "queueHold": {
             "title": "Zonen-Liste bleibt bei Fehlern",
             "text": "Bleibt der Roboter bei mehreren Zonen hängen oder wird hochgehoben, wartet die Liste jetzt. Hilf ihm und drück am Roboter Weiter – oder auf der Startseite: Weiter startet die Zone neu, Verwerfen beendet die Liste."

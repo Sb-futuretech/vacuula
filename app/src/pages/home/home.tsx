@@ -28,7 +28,8 @@ import { useTimeAgoFormatter } from '../../i18n/timeago'
 import { useUnits } from '../../units'
 import { useGetPromotedFloorplan } from '../../utils/floormaps'
 import { Http } from '../../http'
-import { withFeedback } from '../../components/toast/toast'
+import { showToast, withFeedback } from '../../components/toast/toast'
+import Button from '../../components/button/button'
 import type { NoGoLine, Zone } from '../../components/map/types'
 import { prefetchRun, usePersistentMaps } from '../../loaders/resources'
 import { fetchAllGen3Boundaries, gen3ZoneOptions, getCachedZones, splitZoneValue } from '../../loaders/gen3Boundaries'
@@ -85,16 +86,23 @@ function ZoneQueueCard() {
     if (q.held && !q.done) {
         const progress = q.zones.map((_, i) => q.results[i] ? (q.results[i].alert ? '✕' : '✓') : i === q.index ? '‖' : '○').join(' ')
         const isError = q.held !== 'stopped' && q.held !== 'not_started'
+        // a zone starts only from the base: off it, Continue would just be refused without a reason
+        const offBase = !isDocked(robot)
+        const note = offBase
+            ? t(isError ? 'home.zoneQueue.heldHintOffBase' : 'home.zoneQueue.heldOffBase')
+            : isError ? t('home.zoneQueue.heldHint') : t(q.held === 'stopped' ? 'home.zoneQueue.heldStopped' : 'home.zoneQueue.heldNotStarted')
         return (
             <AlertCard
                 type='warning'
                 icon={<IoMdPause size={17} />}
                 title={`${progress}   ${t('home.zoneQueue.held', { index: q.index + 1, total: q.total, name: q.zones[q.index]?.name })}`}
                 sub={isError ? q.held : undefined}
-                note={isError ? t('home.zoneQueue.heldHint') : t(q.held === 'stopped' ? 'home.zoneQueue.heldStopped' : 'home.zoneQueue.heldNotStarted')}
+                note={note}
                 robotType={RobotType.NeatoGen3}
                 action={t('home.zoneQueue.continue')}
-                onClick={() => withFeedback(Http.resumeZoneQueue(robot.serial), null, 'home.zoneQueue.notContinued')}
+                onClick={() => offBase
+                    ? showToast(t('home.zoneQueue.notOnBase'), false)
+                    : withFeedback(Http.resumeZoneQueue(robot.serial), null, 'home.zoneQueue.notContinued')}
                 secondAction={t('home.zoneQueue.discard')}
                 onSecondClick={() => Http.cancelZoneQueue(robot.serial)}
             />
@@ -217,6 +225,8 @@ export default function Home() {
         }
     }, [showLastRun, runIndex, recentCleanings, robot.serial])
     const [categoryDrawerOpen, setCategoryDrawerOpen] = useState(false)
+    // house cleaning started off the base: the D7 can't recharge on the way and only returns to where it started
+    const [offBaseConfirmOpen, setOffBaseConfirmOpen] = useState(false)
     const [cleaningDrawerOpen, setCleaningDrawerOpen] = useState(false)
 
     // TODO: make functions of this to fetch easily etc
@@ -512,6 +522,10 @@ export default function Home() {
                                         GEN3_COMMANDS.startCleaningZones(robot.serial, zones, gen3__cleaningMode, gen3__navigationMode)
                                         return
                                     }
+                                    if (cat === CleaningCategory.HOUSE && !isDocked(robot)) {
+                                        setOffBaseConfirmOpen(true)
+                                        return
+                                    }
                                     GEN3_COMMANDS.startCleaning(robot.serial, cat, gen3__cleaningMode, gen3__navigationMode)
 
 
@@ -673,6 +687,17 @@ export default function Home() {
                     </span>
                 )}
 
+            </Drawer>
+
+            <Drawer open={offBaseConfirmOpen} handle={false} onOpenChange={setOffBaseConfirmOpen} title={t('home.offBase.title')}
+                footer={<div className={styles.confirmActions}>
+                    <Button text={t('common.cancel')} style='fail' onClick={() => setOffBaseConfirmOpen(false)} />
+                    <Button text={t('home.offBase.start')} style='success' onClick={() => {
+                        setOffBaseConfirmOpen(false)
+                        GEN3_COMMANDS.startCleaning(robot.serial, CleaningCategory.HOUSE, gen3__cleaningMode, gen3__navigationMode)
+                    }} />
+                </div>}>
+                <p className={styles.confirmText}>{t('home.offBase.text')}</p>
             </Drawer>
 
             <Drawer open={cleaningDrawerOpen} handle={false} onOpenChange={setCleaningDrawerOpen} title={t('home.btnExplain.cleaning')}>
