@@ -24,6 +24,12 @@ be offered back as pull requests.
 - **Manual drive (Gen3)**, like the old Neato app: hold an arrow to drive, left/right turn on the
   spot, with forward they curve; vacuum, brush and turbo toggles; arrow keys on a keyboard. The
   server holds the robot's drive socket, browsers cannot sign it themselves.
+- **A zone queue waits after a robot error** (path blocked, stuck) instead of dropping the rest:
+  it goes on when the robot does, or with *Continue*.
+- **Starting a house clean away from the base asks first:** the robot can't recharge and only
+  returns to where it started. A queue held away from the base says to put it on the base first (a
+  zone only starts from there).
+- Spot cleaning says that the D7 cleans the area in front of it.
 - Deep navigation can no longer be combined with Eco (the robot rejects it).
 - Schedule: several days at once with presets (daily, weekdays, weekend).
 - **Schedule entries the robot cannot keep** (Extra Care / Deep, several zones) are run by the
@@ -53,6 +59,10 @@ be offered back as pull requests.
 - **Colours by meaning** on the map and in runs: cleaned violet, missed red, bumps light blue,
   movable things yellow; walls keep the theme's colour.
 - The map page's list shows **no-go lines and no-go zones under the zone they lie in.**
+- **Switched-off no-go lines really are off (Gen3).** The D7 keeps the `enabled` flag but obeys
+  the line anyway, so the server keeps switched-off lines itself and never sends them to the robot;
+  the app still shows them, switched off. They take no room in the 2044-byte limit either. Based on
+  upstream PR #133.
 - **More zones per map** (Gen3): the robot keeps only a short form of each zone and line (a short
   id, no name or colour, 3 decimals), the server the real ones; a map's zones take about a quarter
   less room, e.g. 1928 → 1400 bytes. The server refuses a save the robot could not take.
@@ -153,6 +163,9 @@ Useful if you work on Gen3 support yourself:
   but always runs Eco with normal navigation; zone cleaning takes every combination except Eco +
   Deep (`invalid_entry`, the same as for house cleaning).
 - Scheduled starts run as map cleaning on the stored map, so with its no-go lines.
+- A no-go line saved with `"enabled": false` still blocks the robot (vacuula/vacuula#95). Measured
+  on sb1 on 2026-12-05 with a line across a small zone: switched on, 16 % of the area behind it
+  cleaned (only next to the line); left out of the robot's list, 100 %.
 - `getLocalStats` answers `command_not_found`; `life_stats` uploads are empty.
 - The robot has no timezone: schedule events (`day`, `startTime`) are UTC. Started without a
   `mapId`, a map run first tries the last used floor plan (`nav_floorplan_localization_fail` if the
@@ -246,7 +259,9 @@ What changed since October 25, tested on a D7 (Gen3, firmware 4.5.3-189) unless 
 (see *Versions*; the commit table marks where each one starts):
 - *Not released yet* (since sb 1.4.0): zone points dragged with a finger or the mouse, arrows to
   nudge them, no zoom-in on iPhone when typing coordinates; a *What's new* sheet after updates; each
-  zone of a queue gets its own track.
+  zone of a queue gets its own track; a queue that waits after a robot error; floor type from the
+  last 7 runs per cell; a new run after the robot stood idle; the spot hint; a question before a
+  house clean away from the base; and switched-off no-go lines that the D7 really ignores.
 - **sb 1.4.0** (2026-11-16): on upstream **1.1.1** (the release: the server stops cleanly on
   `docker stop`). Lidar for Gen3 (live, per run, a lidar map per map, new obstacles and closed
   doors), more zones per map (short form on the robot), a watchdog for robots that stop answering,
@@ -267,6 +282,17 @@ What changed since October 25, tested on a D7 (Gen3, firmware 4.5.3-189) unless 
 - **sb 1.0.0** (2026-11-01): the fork's first numbered version, everything before.
 
 ### New features at a glance
+
+**Not released yet (since sb 1.4.0)**
+- **Switched-off no-go lines are really off (Gen3).** Until now a D7 obeyed a line you had
+  switched off. The server now keeps such lines and doesn't send them; the app shows them as before
+  and you can switch them back on (if there is room, else it says so). Tested on sb1: behind a
+  switched-off line 100 % cleaned, with the line on 16 %.
+- **Off the base:** a house clean started away from the base asks first; a held zone queue away
+  from the base says to dock it first.
+- **Zone queue waits** after an error such as *path blocked* instead of dropping the other zones.
+- **Floor type** per cell from its last 7 runs, so an old wrong reading fades.
+- **Spot:** a hint that the D7 cleans the area in front of it.
 
 **Lidar (sb 1.4.0, Gen3)**
 - **Live:** the robot's lidar scan on the map while it cleans, and on its own for a robot without a
@@ -406,6 +432,12 @@ Every commit, newest first; *Upstream* rows come from Vacuula itself (release 1.
 
 | Date | Commit | Area | Change |
 |---|---|---|---|
+| 2026-12-05 | [`32ce997`](https://github.com/Sb-futuretech/vacuula/commit/32ce997) | Map | Switched-off gen3 no-go lines stay on the server and never reach the robot (it obeyed them anyway); not counted in the byte budget; based on upstream PR #133 |
+| 2026-11-23 | [`3005155`](https://github.com/Sb-futuretech/vacuula/commit/3005155) | Home | Ask before a house clean away from the base; a held queue away from the base says to dock first |
+| 2026-11-22 | [`f284d45`](https://github.com/Sb-futuretech/vacuula/commit/f284d45) | Home | Spot: hint that the D7 cleans the area in front of it |
+| 2026-11-22 | [`c75dedf`](https://github.com/Sb-futuretech/vacuula/commit/c75dedf) | Runs | Live track: a new start after the robot stood idle is a new run |
+| 2026-11-22 | [`9dda168`](https://github.com/Sb-futuretech/vacuula/commit/9dda168) | Runs | Floor type: each cell keeps its last 7 runs' votes, so old mistakes fade |
+| 2026-11-22 | [`db649b8`](https://github.com/Sb-futuretech/vacuula/commit/db649b8) | Cleaning | Zone queue waits after a robot error instead of dropping the list |
 | 2026-11-18 | [`e668a87`](https://github.com/Sb-futuretech/vacuula/commit/e668a87) | Runs | Each zone of a zone queue gets its own track (the next zone starts before the live reader stopped: both went into the second run) |
 | 2026-11-18 | [`5c6a158`](https://github.com/Sb-futuretech/vacuula/commit/5c6a158) | App | What's new: the point-drag entry is not a release of its own |
 | 2026-11-18 | [`4ed164d`](https://github.com/Sb-futuretech/vacuula/commit/4ed164d) | App | A *What's new* sheet after an update, and in the settings |
