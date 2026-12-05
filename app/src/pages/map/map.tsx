@@ -4,7 +4,7 @@ import Drawer from '../../components/drawer/drawer'
 
 import Input from '../../components/input/input'
 import { FaChevronDown } from 'react-icons/fa'
-import { withFeedback } from '../../components/toast/toast'
+import { showToast, withFeedback } from '../../components/toast/toast'
 import Button from '../../components/button/button'
 import { GEN3_COMMANDS } from '../../http/gen3'
 import { Http } from '../../http'
@@ -577,7 +577,13 @@ export default () => {
     }
 
     const toggleNoGo = (item: NoGoLine | Zone) => {
-        saveBoundaries(upsertPreserveOrder(boundaries, { ...item, enabled: !item.enabled })).catch(() => { /* said so */ })
+        const next = upsertPreserveOrder(boundaries, { ...item, enabled: !item.enabled })
+        // a switched-off line costs the robot nothing; switching it on again needs its bytes back
+        if (isGen3 && !item.enabled && gen3ReplyBytes(next) > GEN3_REPLY_LIMIT) {
+            showToast(t('map.lineNoRoom', { left: Math.max(0, bytesLeft), need: gen3ReplyBytes(next) - bytesUsed }), false)
+            return
+        }
+        saveBoundaries(next).catch(() => { /* said so */ })
     };
 
     const deleteBoundary = (id: string) => {

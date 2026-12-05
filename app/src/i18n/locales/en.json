@@ -142,6 +142,7 @@
         "modeMapInfo": "Cleans specific zones defined on the map.",
         "modeHouseInfo": "Cleans the entire area it can, ignoring zones and no-go lines.",
         "modeSpotInfo": "Cleans a specific area defined by height and width, always in Eco with normal navigation (the robot ignores other settings).",
+        "spotHint": "The area lies in front of the robot, not around it: put it with its back to the edge of the area, facing into it. Facing a wall, it bumps and stops right away.",
         "mapModeHint": "Map cleaning mode is available when robot is docked.",
         "height": "Height",
         "width": "Width",
@@ -152,7 +153,17 @@
             "notCleaned": "Not cleaned: {{names}}",
             "skip": "Skip rest",
             "runningSkipped": "{{name}} is still running, rest skipped",
-            "doneSkipped": "{{count}} of {{total}} zones cleaned, rest skipped"
+            "doneSkipped": "{{count}} of {{total}} zones cleaned, rest skipped",
+            "held": "Waiting at zone {{index}}/{{total}}: {{name}}",
+            "heldHint": "Resume on the robot – or Continue: the zone from the start",
+            "heldStopped": "Stopped – Continue starts the zone again",
+            "heldNotStarted": "The zone did not start – Continue tries again",
+            "continue": "Continue",
+            "discard": "Discard",
+            "notContinued": "Zone not started",
+            "heldOffBase": "Not on the base – put it there first, then Continue: the zone from the start",
+            "heldHintOffBase": "Continue on the robot – or put it on the base, then Continue: the zone from the start",
+            "notOnBase": "Put it on the base first – a zone only starts from there"
         },
         "btnExplain": {
             "locate": "Lost robot?",
@@ -162,7 +173,12 @@
             "cleaning": "Cleaning"
         },
         "lidarLive": "Live: what the robot sees with its lidar right now",
-        "livePosition": "Position x {{x}} · y {{y}} · {{heading}}°"
+        "livePosition": "Position x {{x}} · y {{y}} · {{heading}}°",
+        "offBase": {
+            "title": "Not on the base",
+            "text": "It can’t recharge on the way and at the end only returns to this spot, not to the base. If the battery runs out, it stops wherever it is. Better: put it on the base first.",
+            "start": "Start anyway"
+        }
     },
     "notifications": {
         "title": "Notifications",
@@ -434,6 +450,7 @@
         "byteBudgetLines_one": "Room for about {{count}} more short no-go line.",
         "byteBudgetLines_other": "Room for about {{count}} more short no-go lines.",
         "byteBudgetReason": "Not enough room left on the D7: {{left}} bytes free, this needs at least {{need}}. Delete a feature or some points first.",
+        "lineNoRoom": "No room on the D7 to switch this line back on: {{left}} bytes free, it needs {{need}}. Switch another line off or delete something first.",
         "byteBudgetTooBig": "Too big for the D7: the map would need {{bytes}} of {{max}} bytes, and the robot would drop its connection. Use a shorter name or fewer points, or delete another feature.",
         "chooseFeature": "What do you want to add?",
         "featureCleaningZoneDesc": "An area the robot can clean on its own. Draw it and close it.",
@@ -771,11 +788,23 @@
         }
     },
     "whatsNew": {
+        "nogoOff": {
+            "title": "Switched-off no-go lines now work",
+            "text": "Switch a no-go line off and the D7 now really drives across it – until now it kept obeying it. The server keeps the line and still shows it, so you can switch it back on. Switched-off lines also take no D7 memory any more."
+        },
         "title": "New in Vacuula",
         "done": "Got it",
         "open": "What's new",
         "latest": "New",
         "before": "Since the last update",
+        "offBase": {
+            "title": "Warning off the base",
+            "text": "Starting a house clean while the robot is not on its base now asks first: it can’t recharge that way and only returns to where it started. And when a zone list stops off the base, the card says to put it on the base first – a zone only starts from there."
+        },
+        "queueHold": {
+            "title": "Zone list survives errors",
+            "text": "If the robot gets stuck or is picked up while cleaning several zones, the list now waits. Help it and press resume on the robot – or on the home page: Continue starts the zone again, Discard ends the list."
+        },
         "pointDrag": {
             "title": "Move zone points with your finger",
             "text": "While drawing, tap a point, then drag it. For fine work there are arrows with 1, 5 or 10 cm – hold to repeat."

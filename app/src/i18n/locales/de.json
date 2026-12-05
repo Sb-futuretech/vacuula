@@ -142,6 +142,7 @@
         "modeMapInfo": "Reinigt bestimmte Zonen, die auf der Karte definiert sind.",
         "modeHouseInfo": "Reinigt den gesamten Bereich, soweit möglich. Zonen und Sperrlinien werden ignoriert.",
         "modeSpotInfo": "Reinigt einen Bereich definiert nach Höhe und Breite.",
+        "spotHint": "Der Bereich liegt vor dem Roboter, nicht um ihn herum: stell ihn mit dem Rücken an den Rand der Fläche, Blick in die Fläche. Schaut er zur Wand, stößt er an und hört gleich auf.",
         "mapModeHint": "Kartenreinigungsmodus ist verfügbar, wenn der Roboter mit der Ladestation verbunden ist",
         "height": "Höhe",
         "width": "Breite",
@@ -152,7 +153,17 @@
             "notCleaned": "Nicht gereinigt: {{names}}",
             "skip": "Rest überspringen",
             "runningSkipped": "{{name}} läuft noch, Rest übersprungen",
-            "doneSkipped": "{{count}} von {{total}} Zonen gereinigt, Rest übersprungen"
+            "doneSkipped": "{{count}} von {{total}} Zonen gereinigt, Rest übersprungen",
+            "held": "Wartet bei Zone {{index}}/{{total}}: {{name}}",
+            "heldHint": "Am Roboter fortsetzen – oder Weiter: die Zone von vorn",
+            "heldStopped": "Angehalten – Weiter startet die Zone neu",
+            "heldNotStarted": "Die Zone ist nicht gestartet – Weiter versucht es nochmal",
+            "continue": "Weiter",
+            "discard": "Verwerfen",
+            "notContinued": "Zone nicht gestartet",
+            "heldOffBase": "Steht nicht auf der Basis – erst hinstellen, dann Weiter: die Zone von vorn",
+            "heldHintOffBase": "Am Roboter fortsetzen – oder auf die Basis stellen, dann Weiter: die Zone von vorn",
+            "notOnBase": "Erst auf die Basis stellen – eine Zone startet nur von dort"
         },
         "btnExplain": {
             "locate": "Roboter verloren?",
@@ -162,7 +173,12 @@
             "cleaning": "Reinigung"
         },
         "lidarLive": "Live: was der Roboter gerade mit seinem Lidar sieht",
-        "livePosition": "Position x {{x}} · y {{y}} · {{heading}}°"
+        "livePosition": "Position x {{x}} · y {{y}} · {{heading}}°",
+        "offBase": {
+            "title": "Nicht auf der Basis",
+            "text": "Er kann zwischendurch nicht laden und fährt am Ende nur zu dieser Stelle zurück, nicht zur Basis. Wird der Akku leer, bleibt er irgendwo stehen. Besser: erst auf die Basis stellen.",
+            "start": "Trotzdem starten"
+        }
     },
     "notifications": {
         "title": "Benachrichtigungen",
@@ -434,6 +450,7 @@
         "byteBudgetLines_one": "Platz für etwa {{count}} weitere kurze Sperrlinie.",
         "byteBudgetLines_other": "Platz für etwa {{count}} weitere kurze Sperrlinien.",
         "byteBudgetReason": "Nicht genug Platz auf dem D7: {{left}} Bytes frei, nötig sind mindestens {{need}}. Lösche zuerst ein Element oder einige Punkte.",
+        "lineNoRoom": "Kein Platz auf dem D7, um die Linie wieder einzuschalten: {{left}} Bytes frei, sie braucht {{need}}. Schalte zuerst eine andere Linie aus oder lösche etwas.",
         "byteBudgetTooBig": "Zu groß für den D7: Die Karte bräuchte {{bytes}} von {{max}} Bytes, und der Roboter würde die Verbindung abbrechen. Nimm einen kürzeren Namen oder weniger Punkte, oder lösche ein anderes Element.",
         "chooseFeature": "Was möchtest du hinzufügen?",
         "featureCleaningZoneDesc": "Ein Bereich, den der Roboter einzeln reinigen kann. Zeichnen und schließen.",
@@ -775,11 +792,23 @@
         }
     },
     "whatsNew": {
+        "nogoOff": {
+            "title": "Ausgeschaltete Sperrlinien wirken jetzt",
+            "text": "Schaltest du eine Sperrlinie aus, fährt der D7 jetzt wirklich drüber – bisher hat er sich trotzdem daran gehalten. Der Server merkt sich die Linie und zeigt sie dir weiter an, damit du sie wieder einschalten kannst. Ausgeschaltete Linien belegen außerdem keinen D7-Speicher mehr."
+        },
         "title": "Neu in Vacuula",
         "done": "Alles klar",
         "open": "Neuigkeiten",
         "latest": "Neu",
         "before": "Seit dem letzten Update",
+        "offBase": {
+            "title": "Warnung abseits der Basis",
+            "text": "Startest du die Hausreinigung, während der Roboter nicht auf der Basis steht, fragt die App jetzt nach: So kann er nicht nachladen und findet am Ende nur zum Startpunkt zurück. Und hält eine Zonen-Liste abseits der Basis an, sagt die Karte, dass er erst auf die Basis muss – eine Zone startet nur dort."
+        },
+        "queueHold": {
+            "title": "Zonen-Liste bleibt bei Fehlern",
+            "text": "Bleibt der Roboter bei mehreren Zonen hängen oder wird hochgehoben, wartet die Liste jetzt. Hilf ihm und drück am Roboter Weiter – oder auf der Startseite: Weiter startet die Zone neu, Verwerfen beendet die Liste."
+        },
         "pointDrag": {
             "title": "Zonenpunkte mit dem Finger verschieben",
             "text": "Beim Zeichnen einen Punkt antippen und dann ziehen. Für Feinarbeit gibt es Pfeile mit 1, 5 oder 10 cm – gedrückt halten wiederholt."
