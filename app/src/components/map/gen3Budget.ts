@@ -24,20 +24,25 @@ const SHORT_ID = 'aaa'
 
 type Boundary = NoGoLine | Zone
 
+// A switched-off no-go line never reaches the robot: the server keeps it (a D7 would obey it anyway,
+// server gen3/disabled_boundaries.py), so it costs no bytes.
+export const isDisabledLine = (b: Boundary) => b.type === 'polyline' && b.enabled === false
+
 // Bytes of the robot's answer to saving these boundaries in the short form: compact JSON of the
-// fields it keeps, a space after "vertices": for each one, and the envelope. Every boundary counts as
-// switched off ("enabled":false is one byte longer), so switching one off can't push a map over the limit.
+// fields it keeps, a space after "vertices": for each one, and the envelope. Every boundary the robot
+// gets counts as switched off ("enabled":false is one byte longer, a zone can still be switched off).
 export function gen3ReplyBytes(boundaries: Boundary[]): number {
-    const echo = boundaries.map(b => ({
+    const onRobot = boundaries.filter(b => !isDisabledLine(b))
+    const echo = onRobot.map(b => ({
         id: SHORT_ID, type: b.type, vertices: b.vertices.map(roundPoint), name: '', color: '', enabled: false,
     }))
-    return ENVELOPE + new TextEncoder().encode(JSON.stringify(echo)).length + boundaries.length
+    return ENVELOPE + new TextEncoder().encode(JSON.stringify(echo)).length + onRobot.length
 }
 
 // what one more feature with this many points and no name costs at least
 export function gen3FeatureBytes(type: Boundary['type'], points: number): number {
     const sample: Boundary = {
-        id: '00000000-0000-0000-0000-000000000000', name: '', color: '#000000', type, enabled: false,
+        id: '00000000-0000-0000-0000-000000000000', name: '', color: '#000000', type, enabled: true,
         vertices: Array.from({ length: points }, () => [0.1234, 0.5678] as Point),
     }
     return gen3ReplyBytes([sample, sample]) - gen3ReplyBytes([sample])

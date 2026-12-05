@@ -450,6 +450,7 @@
         "byteBudgetLines_one": "Platz für etwa {{count}} weitere kurze Sperrlinie.",
         "byteBudgetLines_other": "Platz für etwa {{count}} weitere kurze Sperrlinien.",
         "byteBudgetReason": "Nicht genug Platz auf dem D7: {{left}} Bytes frei, nötig sind mindestens {{need}}. Lösche zuerst ein Element oder einige Punkte.",
+        "lineNoRoom": "Kein Platz auf dem D7, um die Linie wieder einzuschalten: {{left}} Bytes frei, sie braucht {{need}}. Schalte zuerst eine andere Linie aus oder lösche etwas.",
         "byteBudgetTooBig": "Zu groß für den D7: Die Karte bräuchte {{bytes}} von {{max}} Bytes, und der Roboter würde die Verbindung abbrechen. Nimm einen kürzeren Namen oder weniger Punkte, oder lösche ein anderes Element.",
         "chooseFeature": "Was möchtest du hinzufügen?",
         "featureCleaningZoneDesc": "Ein Bereich, den der Roboter einzeln reinigen kann. Zeichnen und schließen.",
@@ -791,6 +792,10 @@
         }
     },
     "whatsNew": {
+        "nogoOff": {
+            "title": "Ausgeschaltete Sperrlinien wirken jetzt",
+            "text": "Schaltest du eine Sperrlinie aus, fährt der D7 jetzt wirklich drüber – bisher hat er sich trotzdem daran gehalten. Der Server merkt sich die Linie und zeigt sie dir weiter an, damit du sie wieder einschalten kannst. Ausgeschaltete Linien belegen außerdem keinen D7-Speicher mehr."
+        },
         "title": "Neu in Vacuula",
         "done": "Alles klar",
         "open": "Neuigkeiten",

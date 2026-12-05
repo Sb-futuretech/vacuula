@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IconType } from 'react-icons'
-import { MdPauseCircleOutline, MdOutlineHome, MdOpenWith, MdRadar, MdLayers, MdScreenRotation, MdPalette, MdSpeed, MdFormatListBulleted, MdErrorOutline, MdTranslate } from 'react-icons/md'
+import { MdPauseCircleOutline, MdOutlineHome, MdOpenWith, MdRadar, MdLayers, MdScreenRotation, MdPalette, MdSpeed, MdFormatListBulleted, MdErrorOutline, MdTranslate, MdBlock } from 'react-icons/md'
 import Drawer from '../drawer/drawer'
 import Button from '../button/button'
 import styles from './whatsNew.module.scss'
@@ -9,6 +9,12 @@ import styles from './whatsNew.module.scss'
 // What changed for someone using the app, newest release first. Each item's texts are
 // whatsNew.<key>.title / .text. A new release goes on top; the sheet shows once per device after it.
 const RELEASES: { id: string, items: { key: string, icon: IconType }[] }[] = [
+    {
+        id: 'sb-1.4.0+nogo', // after sb 1.4.0, without a version of its own
+        items: [
+            { key: 'nogoOff', icon: MdBlock },
+        ],
+    },
     {
         id: 'sb-1.4.0+offbase', // after sb 1.4.0, without a version of its own
         items: [

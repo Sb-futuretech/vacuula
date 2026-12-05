@@ -3,7 +3,7 @@ import re
 import logging
 from vacuula_server.conn import Gen2Gen3Conn
 from vacuula_server.gen3.commands import send_command
-from vacuula_server.gen3 import boundary_alias
+from vacuula_server.gen3 import boundary_alias, disabled_boundaries
 from vacuula_server.gen3 import zone_queue, manual_drive, stats, boundaries_cache, pi_schedule, live_position, floor_type, coverage_map
 from vacuula_server import notifications, telegram
 from vacuula_server.env import GEN3_PORT, GEN4_PORT, HA_INGRESS
@@ -407,6 +407,20 @@ def _send_quietly(write):
     except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
         pass
 
+def _with_disabled_lines(serial: str, data: dict, content):
+    """A boundary list for the app with the switched-off no-go lines the robot never got."""
+    try:
+        return disabled_boundaries.add_back(serial, data, content)
+    except Exception:
+        logger.exception("Could not add switched-off no-go lines for %s", serial)
+        return content
+
+def _rollback_disabled_lines(serial: str, data: dict, kept_before) -> None:
+    try:
+        disabled_boundaries.rollback(serial, data, kept_before)
+    except Exception:
+        logger.exception("Could not roll back switched-off no-go lines for %s", serial)
+
 def post_robot_command(req: RouterHandler, serial: str) -> None:
     """POST /robots/{serial}/command - send command to robot"""
     if not (data := req.read_json()): return
@@ -417,7 +431,7 @@ def post_robot_command(req: RouterHandler, serial: str) -> None:
 
     # gen3 zones / no-go lines kept on the server (also answered while the robot is offline)
     if '-' in serial and (cached := boundaries_cache.cached_reply(serial, data)) is not None:
-        req.send_response_data(cached, True, 200)
+        req.send_response_data(_with_disabled_lines(serial, data, cached), True, 200)
         return
 
     if serial not in robot_connections:
@@ -425,12 +439,15 @@ def post_robot_command(req: RouterHandler, serial: str) -> None:
         return
 
     conn = robot_connections[serial]
+    # switched-off no-go lines stay on the server: a D7 would obey them anyway (vacuula#95)
+    to_send = disabled_boundaries.strip(data) if conn.gen == Generation.GEN3 else data
     # a set whose answer passes ~2044 bytes makes a D7 hang up or stop answering until restarted
-    if conn.gen == Generation.GEN3 and (size := boundary_alias.too_big(serial, data)) is not None:
+    if conn.gen == Generation.GEN3 and (size := boundary_alias.too_big(serial, to_send)) is not None:
         req.send_bad_request(f"too many zones / lines for the robot: its answer would be {size} bytes "
                              f"(limit {boundary_alias.REPLY_LIMIT})")
         return
     slot = PendingRequest()
+    kept_before = None
     if (conn.gen == Generation.GEN4):
         # gen4
         req_id, err = robot_send_request(conn, data, slot)
@@ -441,10 +458,17 @@ def post_robot_command(req: RouterHandler, serial: str) -> None:
         # gen3
         # any manual start/stop/dock takes over from a running zone queue
         zone_queue.on_command(serial, data.get("cmd"))
-        logger.debug("Sending command to robot %s: %s", serial, data)
         try:
-            req_id = send_command(conn.conn.wfile, serial, data, slot)
+            kept_before = disabled_boundaries.store(serial, data)
         except Exception:
+            logger.exception("Could not store switched-off no-go lines for %s", serial)
+            req.send_internal_error("Could not store switched-off no-go lines")
+            return
+        logger.debug("Sending command to robot %s: %s", serial, to_send)
+        try:
+            req_id = send_command(conn.conn.wfile, serial, to_send, slot)
+        except Exception:
+            _rollback_disabled_lines(serial, data, kept_before)
             _send_quietly(lambda: req.send_error_response(502, "Failed to send command to robot"))
             return
     else:
@@ -459,6 +483,10 @@ def post_robot_command(req: RouterHandler, serial: str) -> None:
     elif slot.event.is_set():
         content = slot.content
         if conn.gen == Generation.GEN3:
+            if slot.status == 400:  # the robot refused the save and kept its old list
+                _rollback_disabled_lines(serial, data, kept_before)
+            elif slot.status == 200:
+                content = _with_disabled_lines(serial, data, content)
             boundaries_cache.remember(serial, data, content, slot.status)
         _send_quietly(lambda: req.send_response_data(content, True, slot.status))
     else:
