@@ -2,6 +2,7 @@
 
 // Sized from the screen height so a 480 px car radio and a 1080 px tablet both fit without scrolling.
 .display {
+    height: 100vh; // old browsers (no dvh)
     height: 100dvh;
     width: 100vw;
     display: flex;
@@ -11,6 +12,7 @@
     overflow: hidden;
     padding: 1.2vh 1.6vh;
     gap: 1.2vh;
+    font-size: 1.6rem; // old browsers (no clamp)
     font-size: clamp(1.3rem, 2.8vh, 2.6rem);
     transition: filter 1.5s;
     user-select: none;
