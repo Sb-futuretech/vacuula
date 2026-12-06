@@ -1,0 +1,271 @@
+@use '../../variables.scss' as *;
+
+// Sized from the screen height so a 480 px car radio and a 1080 px tablet both fit without scrolling.
+.display {
+    height: 100dvh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    background: $bg;
+    color: $text-primary;
+    overflow: hidden;
+    padding: 1.2vh 1.6vh;
+    gap: 1.2vh;
+    font-size: clamp(1.3rem, 2.8vh, 2.6rem);
+    transition: filter 1.5s;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &.dimmed {
+        filter: brightness(0.25);
+    }
+}
+
+.unsupported {
+    padding: 2rem;
+}
+
+.header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 2vh;
+    padding: 0.6vh 1vh;
+    border-bottom: 1px solid $border;
+}
+
+.name {
+    font-weight: 700;
+    font-size: 1.3em;
+}
+
+.state {
+    flex: 1;
+    min-width: 0;
+    color: $accent;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.doing {
+    color: $text-muted;
+    font-weight: 400;
+}
+
+.battery {
+    display: flex;
+    align-items: center;
+
+    svg {
+        height: 1.6em;
+        width: auto;
+    }
+}
+
+.clock {
+    font-variant-numeric: tabular-nums;
+    font-size: 1.3em;
+    font-weight: 600;
+}
+
+.main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 1.6vh;
+}
+
+.view {
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1.6vh;
+    border: 1px solid $border;
+    background: $surface;
+    overflow: hidden;
+
+    // the live lidar view and the run map fill what is left above the info line
+    & > *:not(.runInfo) {
+        flex: 1;
+        min-height: 0;
+    }
+}
+
+.runMap {
+    position: relative;
+
+    & > div {
+        height: 100%;
+        pointer-events: none;
+    }
+}
+
+.mascot {
+    object-fit: contain;
+    padding: 4vh;
+    opacity: 0.8;
+}
+
+.runInfo {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4vh 2vh;
+    padding: 0.8vh 1.4vh;
+    font-size: 0.8em;
+    color: $text-muted;
+    border-top: 1px solid $border;
+}
+
+.ok {
+    color: $accent;
+    font-weight: 600;
+}
+
+.warn {
+    color: $warn-text;
+    font-weight: 600;
+}
+
+.side {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2vh;
+}
+
+.alert {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 1vh;
+    padding: 1vh 1.4vh;
+    border-radius: 1.2vh;
+    font-size: 0.85em;
+
+    span {
+        flex: 1;
+    }
+
+    button {
+        border: none;
+        border-radius: 0.8vh;
+        padding: 0.8vh 1.4vh;
+        font: inherit;
+        font-weight: 600;
+        background: $surface;
+        color: $text-primary;
+    }
+
+    &.error {
+        background: $err-bg;
+        color: $err-text;
+    }
+
+    &.warning {
+        background: $warn-bg;
+        color: $warn-text;
+    }
+}
+
+.controls {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 1fr;
+    gap: 1.2vh;
+}
+
+.big {
+    min-height: 7vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6vh;
+    border: 1px solid $border;
+    border-radius: 1.4vh;
+    background: $surface;
+    color: $text-primary;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:active:not(:disabled) {
+        background: $accent-2;
+        border-color: $accent;
+    }
+
+    &:disabled {
+        opacity: 0.35;
+    }
+}
+
+.zonesHead {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1vh;
+    font-size: 0.75em;
+    color: $text-muted;
+}
+
+.mode {
+    display: flex;
+    align-items: center;
+    gap: 0.6vh;
+    border: 1px solid $border;
+    border-radius: 99px;
+    padding: 0.6vh 1.4vh;
+    background: $surface;
+    color: $text-primary;
+    font: inherit;
+    font-weight: 600;
+}
+
+.zones {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    touch-action: pan-y;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: minmax(8vh, 1fr);
+    gap: 1vh;
+    align-content: start;
+}
+
+.zone {
+    border: 1px solid $border;
+    border-radius: 1.2vh;
+    background: $surface;
+    color: $text-primary;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.6vh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+
+    &.whole {
+        grid-column: 1 / -1;
+    }
+
+    &.armed {
+        background: $accent;
+        border-color: $accent;
+        color: $on-accent;
+    }
+
+    &:disabled {
+        opacity: 0.35;
+    }
+}

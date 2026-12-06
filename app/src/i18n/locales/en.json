@@ -841,5 +841,18 @@
             "title": "Translated",
             "text": "Statistics, map, schedule and notifications are now in German too (Settings → Language)."
         }
+    },
+    "display": {
+        "lastRun": "Last clean",
+        "pause": "Pause",
+        "resume": "Resume",
+        "toBase": "To base",
+        "wholeMap": "Whole map",
+        "tapAgain": "Tap again to start",
+        "startHint": "Tap a zone twice to start",
+        "notOnBase": "Zones start from the base only",
+        "started": "Started",
+        "notStarted": "Not started",
+        "notSent": "Not sent"
     }
 }

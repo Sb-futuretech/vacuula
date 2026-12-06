@@ -15,6 +15,7 @@ import Toaster from "./components/toast/toaster"
 import ErrorBoundary from "./components/errorBoundary/errorBoundary"
 import { useLocation } from "react-router"
 import WhatsNew from "./components/whatsNew/whatsNew"
+import Display from "./pages/display/display"
 
 // a crashed page shows its error instead of a black app; going to another page tries again
 const PageBoundary = ({ children }: { children: React.ReactNode }) => {
@@ -22,7 +23,26 @@ const PageBoundary = ({ children }: { children: React.ReactNode }) => {
     return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>
 }
 
-const App = () => (
+// /display: a wall display (car radio, Home Assistant webpage) without top bar and navigation
+const isDisplay = (pathname: string) => pathname === '/display' || pathname.endsWith('/display')
+
+const App = () => {
+    const { pathname } = useLocation()
+    if (isDisplay(pathname)) return (
+        <>
+            <AppLoadingIndicator />
+            <Toaster />
+            <RequireRobots>
+                <RequireRobot>
+                    <ErrorBoundary resetKey={pathname}><Display /></ErrorBoundary>
+                </RequireRobot>
+            </RequireRobots>
+        </>
+    )
+    return <Shell />
+}
+
+const Shell = () => (
     <div className={styles.app}>
         <AppLoadingIndicator />
         <Toaster />

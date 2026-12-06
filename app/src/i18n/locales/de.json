@@ -845,5 +845,18 @@
             "title": "Alles auf Deutsch",
             "text": "Auch Statistik, Karte, Zeitplan und Benachrichtigungen sind jetzt übersetzt (Einstellungen → Sprache)."
         }
+    },
+    "display": {
+        "lastRun": "Letzte Reinigung",
+        "pause": "Pause",
+        "resume": "Weiter",
+        "toBase": "Zur Basis",
+        "wholeMap": "Ganze Karte",
+        "tapAgain": "Nochmal tippen zum Starten",
+        "startHint": "Zone zweimal antippen zum Starten",
+        "notOnBase": "Zonen starten nur von der Basis",
+        "started": "Gestartet",
+        "notStarted": "Nicht gestartet",
+        "notSent": "Nicht gesendet"
     }
 }
