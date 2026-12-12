@@ -199,6 +199,8 @@
             "robot_busy": "The robot was busy or not on its base",
             "refused": "The robot refused the start"
         },
+        "stateStuck": "Robot status is stuck",
+        "stateStuckDetail": "It cleaned, but its status stayed at \"ready on its base\". Please switch the robot off and on at the robot (hold the start button). Until then the app shows a wrong status, runs get no track and several zones stop after the first.",
         "scheduleClock": "Schedule clock adjusted",
         "scheduleClockLocal": "The robot runs its schedule in local time (set up with a timezone). Its entries were moved back, so they keep their times; one run may have started an hour off.",
         "scheduleClockUtc": "The robot runs its schedule in UTC. Its entries were moved, so they keep their local times; one run may have started an hour off.",

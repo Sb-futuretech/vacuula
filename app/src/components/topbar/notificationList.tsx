@@ -12,7 +12,7 @@ import { robotCodeText } from '../../utils/robotText'
 
 const ICONS: Record<AppNotification['kind'], string> = {
     run_done: '✅', error: '❌', alert: '⚠️', away_from_base: '🏠', stuck: '🆘', unstuck: '▶️', offline: '🔌', online: '🔌', robot_push: '📣',
-    schedule_overlap: '🗓️', schedule_skipped: '🗓️', schedule_clock: '🕐',
+    schedule_overlap: '🗓️', schedule_skipped: '🗓️', schedule_clock: '🕐', state_stuck: '🧊',
 }
 
 // Notification centre list (the bell's dropdown): everything the server noted about the robot,
@@ -73,6 +73,7 @@ export default function NotificationList({ onOpenRun }: { onOpenRun?: () => void
                     : n.code === 'utc' || !n.code ? t('notifications.scheduleClockUtc')
                     : t('notifications.scheduleClockOffset', { offset: utcOffset(Number(n.code)) }),
             }
+            case 'state_stuck': return { title: t('notifications.stateStuck'), detail: t('notifications.stateStuckDetail') }
             case 'robot_push': return { title: t('notifications.robotPush'), detail: pushCode(n) ? robotText(pushCode(n)) : d.body }
         }
     }

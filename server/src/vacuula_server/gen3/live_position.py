@@ -345,42 +345,47 @@ def _where(serial: str, session: Session) -> dict:
     return {"mapId": session.map_id, "xM": round(u * 0.04, 2), "yM": round(v * 0.04, 2)}
 
 
-def _save_run(serial: str, session: Session) -> None:
+def _save_run(serial: str, session: Session, with_lidar: bool = True) -> bool:
     """Once the run is read to its end and its maps are here: where its origin lies (from its RunMap's
-    marks), its track for the run view, and its problems and floor type onto its stored map."""
+    marks), its track for the run view, and its problems and floor type onto its stored map. Also for a
+    run read afterwards from the black box (gen3/backfill.py), which saves its lidar grid itself
+    (with_lidar False). True if the track was saved."""
     if session.saved or not session.ended_at or not session.run_folder or len(session.positions) < 2:
-        return
+        return False
     session.saved = True
     run_id = Path(session.run_folder).name
-    _save_lidar(serial, session)
+    if with_lidar:
+        _save_lidar(serial, session)
     try:
         runmap = json.loads((Path(session.run_folder) / "runmap.json").read_text())
     except (OSError, ValueError) as e:
         logger.info("Live position of %s: run %s has no run map (%s)", serial, run_id, e)
-        return
+        return False
     origin = _marker_origin(_grid(runmap), session)
     if not origin:
         logger.info("Live position of %s: run %s has no start or end mark in its run map: not placed", serial, run_id)
-        return
-    _save_track(serial, session, origin)
+        return False
+    saved = _save_track(serial, session, origin)
     if not session.map_id:
-        return
+        return saved
     try:
         stored = json.loads((MAPS_DIR / serial / session.map_id / "floormap.json").read_text())
     except (OSError, ValueError):
         logger.info("Live position of %s: map %s of run %s not stored here", serial, session.map_id, run_id)
-        return
+        return saved
     if (stored["width"], stored["height"]) != (runmap["width"], runmap["height"]):
         logger.info("Live position of %s: run %s is not in the grid of its map (doors closed?): problems and "
                     "floor type not kept", serial, run_id)
-        return
+        return saved
     if not _learn(serial, session.map_id, origin, run_id):
-        return
+        return saved
     _save_problems(serial, session, origin)
     _save_floor(serial, session, origin)
+    return saved
 
 
 LIDAR_FILE = "lidar.npz"  # a run's lidar grid, next to its maps
+TRACK_FILE = "track.json"  # a run's way, coverage and problems, next to its maps
 
 
 def _save_lidar(serial: str, session: Session) -> None:
@@ -728,9 +733,9 @@ def _save_coverage(serial: str, run_id: str, result: dict | None) -> None:
         db.commit()
 
 
-def _save_track(serial: str, session: Session, origin: dict) -> None:
+def _save_track(serial: str, session: Session, origin: dict) -> bool:
     """The run's way as cells of its own run map (track.json next to it, see GET .../run/<id>/track),
-    with its coverage and problems."""
+    with its coverage and problems. True if saved."""
     folder = Path(session.run_folder)
     try:
         def cells(x: float, y: float) -> list[float]:
@@ -741,10 +746,15 @@ def _save_track(serial: str, session: Session, origin: dict) -> None:
         cov = coverage.measure(floor, track, session.zone_cells)
         problems_here = [{"kind": e["kind"], "detail": e["detail"], **dict(zip(("u", "v"), cells(e["x"], e["y"])))}
                          for e in session.events]
-        (folder / "track.json").write_text(json.dumps({"cells": track, "coverage": cov, "problems": problems_here}))
+        (folder / TRACK_FILE).write_text(json.dumps({"cells": track, "coverage": cov, "problems": problems_here}))
+    except Exception as e:
+        logger.warning("Live position of %s: track for %s not saved: %s", serial, folder.name, e)
+        return False
+    try:
         _save_coverage(serial, folder.name, cov)
         logger.info("Live position of %s: track of %d points saved for %s (origin u0 %.2f v0 %.2f), cleaned %s%% of %s",
                     serial, len(track), folder.name, origin["u0"], origin["v0"], cov and cov["percent"],
                     "its zone" if session.zone_cells else "the free floor")
-    except Exception as e:
-        logger.warning("Live position of %s: track for %s not saved: %s", serial, folder.name, e)
+    except Exception as e:  # the track is there; only the statistics miss its share
+        logger.warning("Live position of %s: coverage of %s not kept in its run: %s", serial, folder.name, e)
+    return True

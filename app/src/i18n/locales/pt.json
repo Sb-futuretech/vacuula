@@ -175,6 +175,8 @@
             "robot_busy": "O robô estava ocupado ou fora da base",
             "refused": "O robô recusou o arranque"
         },
+        "stateStuck": "O estado do robô está parado",
+        "stateStuckDetail": "Ele limpou, mas o estado ficou em \"pronto na base\". Desligue e ligue o robô no próprio aparelho (segure o botão iniciar). Até lá a app mostra um estado errado, as limpezas ficam sem trajeto e várias zonas param na primeira.",
         "scheduleClock": "Relógio do agendamento ajustado",
         "scheduleClockLocal": "O robô executa o agendamento na hora local (configurado com fuso horário). As entradas foram ajustadas e mantêm as horas; uma limpeza pode ter começado uma hora fora.",
         "scheduleClockUtc": "O robô executa o agendamento em UTC. As entradas foram ajustadas e mantêm as horas locais; uma limpeza pode ter começado uma hora fora.",

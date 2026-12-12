@@ -1,6 +1,12 @@
 """Reading gen3 runs from the robot's black box afterwards: runs this server did not read live (it was
-not running, or joined late) get what live_position would have made of them. For now that is the
-lidar grid (gen3/lidar.py) next to the run's maps.
+not running, or joined late) get what live_position would have made of them: the lidar grid
+(gen3/lidar.py) and the track with its coverage, problems and floor type (live_position._save_run).
+
+The track matters most for a robot whose state does not move: live reading starts when the robot reports
+it is cleaning, and a D7 whose state hangs (huugo from 2026-12-07: always idle on its base, 95 %, while it
+cleaned) got no track for any run. Files read before tracks were saved here (no "v" in the state file) are
+read once more for runs of theirs that still have no track; a run read with tracks that still got none is
+noted and not looked for again.
 
 The robot keeps its newest black box files (/emmc/black_box, about 500 MB on a D7: the last 4 or 5
 days) and hands any of them out through bbtail.sh (installer, port VACUULA_BB_PORT). Files copied off a
@@ -43,7 +49,10 @@ PAUSE_S = 0.1              # between two requests to the robot (inetd allows 100
 MISSES_TO_STOP = 10        # looking for older files: this many missing names in a row end the search
 RUN_MARGIN_S = 20          # packets this long before a run's start and after its end still count
 RUNS_SINCE_DAYS = 30       # older runs are not looked for
+TRACK_SINCE_DAYS = 7       # nor older runs without a track (the robot keeps 4 or 5 days of files)
+STATE_VERSION = 2          # 2: tracks are saved too
 MIN_TURNS = 20             # fewer lidar turns than this: nothing kept for the run
+MIN_POSITIONS = 50         # a run with fewer positions in a file is mostly in another one
 CLOCK_HZ = 24_000_000
 PAST_END = 999_999_999_999  # an offset past any file: bbtail answers with its header line only
 
@@ -84,19 +93,28 @@ def _host(serial: str) -> str | None:
 
 # ---- what is still to do ----------------------------------------------------------------------------
 def _runs(serial: str) -> list[dict]:
-    """The robot's runs of the last RUNS_SINCE_DAYS that have their maps here but no lidar grid yet:
-    {"id", "start", "end" (UTC seconds), "map_id", "folder"}, oldest first."""
-    since = (datetime.now(timezone.utc) - timedelta(days=RUNS_SINCE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    """The robot's runs that have their maps here but no lidar grid yet (of the last RUNS_SINCE_DAYS) or
+    no track yet (of the last TRACK_SINCE_DAYS, unless it was looked for): {"id", "start", "end" (UTC
+    seconds), "map_id", "folder", "run" (its record), "lidar", "track" (what it still needs)}, oldest first."""
+    now = datetime.now(timezone.utc)
+    since = (now - timedelta(days=RUNS_SINCE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    track_since = (now - timedelta(days=TRACK_SINCE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    no_track = set(_load_state().get(serial, {}).get("no_track", []))
     with get_session() as db:
         rows = db.execute(select(Gen3__Run.id, Gen3__Run.persistent_map, Gen3__Run.run).where(Gen3__Run.robot == serial)).all()
     out = []
     for run_id, map_id, run in rows:
         start, end = (run or {}).get("start_at"), (run or {}).get("end_at")
         folder = MAPS_DIR / serial / run_id
-        if not start or not end or start < since or not folder.is_dir() or (folder / live_position.LIDAR_FILE).exists():
+        if not start or not end or start < since or not folder.is_dir():
             continue
-        out.append({"id": run_id, "map_id": map_id, "folder": folder,
-                    "start": _utc(start), "end": _utc(end)})
+        needs_lidar = not (folder / live_position.LIDAR_FILE).exists()
+        needs_track = (start >= track_since and run_id not in no_track and not (folder / live_position.TRACK_FILE).exists()
+                       and (folder / "runmap.json").exists())
+        if not needs_lidar and not needs_track:
+            continue
+        out.append({"id": run_id, "map_id": map_id, "folder": folder, "run": run or {},
+                    "start": _utc(start), "end": _utc(end), "lidar": needs_lidar, "track": needs_track})
     return sorted(out, key=lambda r: r["start"])
 
 
@@ -111,10 +129,26 @@ def _load_state() -> dict:
         return {}
 
 
-def _mark_done(serial: str, name: str, info: dict) -> None:
+def _mark_done(serial: str, name: str, info: dict, no_track: list[str]) -> None:
+    """The file is read (with the runs it gave something to); the runs it held that still got no track."""
     state = _load_state()
-    state.setdefault(serial, {}).setdefault("files", {})[name] = info
+    robot = state.setdefault(serial, {})
+    robot.setdefault("files", {})[name] = {**info, "v": STATE_VERSION}
+    if no_track:
+        robot["no_track"] = sorted(set(robot.get("no_track", [])) | set(no_track))
     STATE_FILE.write_text(json.dumps(state, indent=1))
+
+
+def _to_read(name: str, done: dict, runs: list[dict]) -> bool:
+    """Whether a file is to be read: never read, or read before tracks were saved and one of the runs it
+    gave something to then still has no track."""
+    info = done.get(name)
+    if info is None:
+        return True
+    if info.get("v", 1) >= STATE_VERSION:
+        return False
+    without_track = {r["id"] for r in runs if r["track"]}
+    return bool(without_track & set(info.get("runs") or []))
 
 
 def _robot_files(serial: str, host: str) -> list[tuple[str, int]]:
@@ -139,7 +173,7 @@ def _robot_files(serial: str, host: str) -> list[tuple[str, int]]:
 # ---- reading ----------------------------------------------------------------------------------------
 def run_pass(serial: str) -> None:
     """Read the files not read yet (imported ones first, then the robot's), while there are runs without
-    a lidar grid and the robot stays idle."""
+    a lidar grid or a track and the robot stays idle."""
     if not _lock.acquire(blocking=False):
         return
     try:
@@ -149,24 +183,24 @@ def run_pass(serial: str) -> None:
         done = _load_state().get(serial, {}).get("files", {})
         imported = sorted((IMPORT_DIR / serial).glob("BBLog_*.nz.enc.bin")) if (IMPORT_DIR / serial).is_dir() else []
         for path in imported:
-            if path.name not in done:
-                saved = _read(serial, _chunks_of_file(path), runs)
-                _mark_done(serial, path.name, {"from": "import", "runs": saved, "at": time.time()})
-                runs = [r for r in runs if r["id"] not in saved]
+            if _to_read(path.name, done, runs):
+                saved, no_track = _read(serial, _chunks_of_file(path), runs)
+                _mark_done(serial, path.name, {"from": "import", "runs": saved, "at": time.time()}, no_track)
+                runs = _runs(serial)
         host = _host(serial)
         if not runs or not host or not _idle(serial):
             return
         for name, size in _robot_files(serial, host):
-            if name in done or not _idle(serial):
+            if not _to_read(name, done, runs) or not _idle(serial):
                 continue
             logger.info("Backfill of %s: reading %s from the robot (%.0f MB)", serial, name, size / 1e6)
             try:
-                saved = _read(serial, _chunks_from_robot(serial, host, name), runs)
+                saved, no_track = _read(serial, _chunks_from_robot(serial, host, name), runs)
             except _Interrupted:
                 logger.info("Backfill of %s: %s interrupted (the robot is busy), later again", serial, name)
                 return
-            _mark_done(serial, name, {"from": "robot", "size": size, "runs": saved, "at": time.time()})
-            runs = [r for r in runs if r["id"] not in saved]
+            _mark_done(serial, name, {"from": "robot", "size": size, "runs": saved, "at": time.time()}, no_track)
+            runs = _runs(serial)
             if not runs:
                 return
     finally:
@@ -201,9 +235,10 @@ def _chunks_of_file(path: Path):
             yield chunk
 
 
-def _read(serial: str, chunks, runs: list[dict]) -> list[str]:
+def _read(serial: str, chunks, runs: list[dict]) -> tuple[list[str], list[str]]:
     """One black box file: its packets dated and handed to the run they belong to; the lidar grid of
-    every run that got enough of it is saved. The ids of those runs."""
+    every run that got enough of it and the track of every run that has none are saved. The ids of the
+    runs that got something, and of those that wanted a track, were in the file and got none."""
     tz = ZoneInfo(server_timezone())
     stream = blackbox.PacketStream()
     buf = b""
@@ -212,14 +247,27 @@ def _read(serial: str, chunks, runs: list[dict]) -> list[str]:
     current: dict | None = None
     session: live_position.Session | None = None
     saved: list[str] = []
+    no_track: list[str] = []
 
     def finish() -> None:
-        if current and session and session.lidar.scans >= MIN_TURNS:
-            session.run_folder = str(current["folder"])
-            session.map_id = session.map_id or current["map_id"]
+        if not current or not session:
+            return
+        session.run_folder = str(current["folder"])
+        session.map_id = session.map_id or current["map_id"]
+        got = []
+        if current["lidar"] and session.lidar.scans >= MIN_TURNS:
             live_position._save_lidar(serial, session)
+            got.append(f"{session.lidar.scans} lidar turns")
+        if current["track"]:
+            session.ended_at = time.time()
+            session.zone_cells = live_position._zone_cells(serial, current["run"], current["folder"])
+            if live_position._save_run(serial, session, with_lidar=False):
+                got.append(f"track of {len(session.positions)} positions")
+            elif len(session.positions) >= MIN_POSITIONS:
+                no_track.append(current["id"])  # it was in this file and still got none: not looked for again
+        if got:
             saved.append(current["id"])
-            logger.info("Backfill of %s: run %s, %d lidar turns", serial, current["id"], session.lidar.scans)
+            logger.info("Backfill of %s: run %s, %s", serial, current["id"], ", ".join(got))
 
     for chunk in chunks:
         buf += chunk
@@ -248,7 +296,7 @@ def _read(serial: str, chunks, runs: list[dict]) -> list[str]:
                 if session is not None:
                     live_position.feed(serial, session, ptype, clock, pdata)
     finish()
-    return saved
+    return saved, no_track
 
 
 def _text_time(text: bytes, tz: ZoneInfo) -> float | None:

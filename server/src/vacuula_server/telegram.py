@@ -31,7 +31,7 @@ RETRY_WAIT_S = (2, 10, 30)  # waits before the 2nd, 3rd and 4th try
 # the groups the app offers, and which notification kinds belong to each
 KINDS: dict[str, tuple[str, ...]] = {
     "error": ("error",),
-    "alert": ("alert", "robot_push", "away_from_base", "stuck", "unstuck"),
+    "alert": ("alert", "robot_push", "away_from_base", "stuck", "unstuck", "state_stuck"),
     "offline": ("offline",),
     "online": ("online",),
     "run_done": ("run_done",),
@@ -225,6 +225,10 @@ def message(name: str, kind: str, code: str | None, data: dict) -> str | None:
         return f"🆘 {name} seems stuck: it has not moved for {data.get('minutes', 2)} min{where}"
     if kind == "unstuck":
         return f"▶️ {name} is moving again"
+    if kind == "state_stuck":
+        return (f"🧊 {name} cleaned, but its status did not change (always idle on its base): switch it off and on "
+                "at the robot. Until then the app shows a wrong status, runs get no track and several zones stop "
+                "after the first")
     if kind == "offline":
         return f"📴 {name} has been offline for more than {data.get('minutes', 5)} min"
     if kind == "online":

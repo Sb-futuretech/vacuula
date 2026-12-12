@@ -199,6 +199,8 @@
             "robot_busy": "Der Roboter war beschäftigt oder nicht an der Ladestation",
             "refused": "Der Roboter hat den Start abgelehnt"
         },
+        "stateStuck": "Status des Roboters hängt",
+        "stateStuckDetail": "Er hat gesaugt, aber seine Statusmeldung blieb auf „bereit auf der Station“. Bitte den Roboter am Gerät aus- und wieder einschalten (Start-Taste lange drücken). Bis dahin zeigt die App einen falschen Status, Reinigungen bekommen keine Fahrlinie und bei mehreren Zonen bleibt es bei der ersten.",
         "scheduleClock": "Uhrzeit des Zeitplans angepasst",
         "scheduleClockLocal": "Der Roboter führt seinen Zeitplan in Ortszeit aus (mit Zeitzone eingerichtet). Seine Einträge wurden zurückverschoben und behalten ihre Uhrzeiten; eine Reinigung kann um eine Stunde verschoben gestartet sein.",
         "scheduleClockUtc": "Der Roboter führt seinen Zeitplan in UTC aus. Seine Einträge wurden verschoben und behalten ihre Ortszeit; eine Reinigung kann um eine Stunde verschoben gestartet sein.",
